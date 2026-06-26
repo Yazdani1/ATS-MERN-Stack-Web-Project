@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Resume, ResumeListItem, ResumeSections, SectionName } from '@/types/resume';
+import { Resume, ResumeListItem, ResumeSections, SectionName, AtsAnalysis } from '@/types/resume';
 
 type ApiResponse<T> = { success: boolean; data: T };
 
@@ -49,4 +49,9 @@ export async function downloadResumePdf(id: string, fileName: string): Promise<B
 
 export function getPreviewUrl(id: string): string {
   return `/api/resume/${id}/preview`;
+}
+
+export async function checkAtsScore(jobDescription: string): Promise<AtsAnalysis> {
+  const { data } = await api.post<ApiResponse<AtsAnalysis>>('/resume/ats-check', { jobDescription });
+  return data.data;
 }

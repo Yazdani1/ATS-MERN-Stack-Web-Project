@@ -19,7 +19,8 @@ import TranslateIcon from '@mui/icons-material/Translate';
 import SchoolIcon from '@mui/icons-material/School';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { useNavigate, useMatch } from 'react-router-dom';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import { useNavigate, useMatch, useLocation } from 'react-router-dom';
 import { SvgIconComponent } from '@mui/icons-material';
 
 const DRAWER_WIDTH = 240;
@@ -49,13 +50,15 @@ interface SidebarProps {
 
 const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const editorMatch = useMatch('/resume/:id');
   const previewMatch = useMatch('/preview/:id');
   const [sectionsExpanded, setSectionsExpanded] = useState(true);
 
   const isEditorPage = !!editorMatch;
   const isPreviewPage = !!previewMatch;
-  const isHomePage = !isEditorPage && !isPreviewPage;
+  const isAtsPage = pathname === '/ats-check';
+  const isHomePage = !isEditorPage && !isPreviewPage && !isAtsPage;
   const resumeId = editorMatch?.params.id ?? previewMatch?.params.id;
 
   const scrollToSection = (key: string) =>
@@ -126,6 +129,26 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
               <HomeIcon />
             </ListItemIcon>
             {open && <ListItemText primary="Home" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
+          </ListItemButton>
+        </Tooltip>
+
+        {/* ATS Score Check */}
+        <Tooltip title={open ? '' : 'ATS Score Check'} placement="right">
+          <ListItemButton
+            onClick={() => navigate('/ats-check')}
+            selected={isAtsPage}
+            sx={{
+              borderRadius: 1.5,
+              mb: 0.5,
+              justifyContent: open ? 'initial' : 'center',
+              '&.Mui-selected': { bgcolor: '#1e40af', '&:hover': { bgcolor: '#1d4ed8' } },
+              '&:hover': { bgcolor: '#1e293b' },
+            }}
+          >
+            <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            {open && <ListItemText primary="ATS Score Check" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
           </ListItemButton>
         </Tooltip>
 

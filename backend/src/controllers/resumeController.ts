@@ -3,6 +3,7 @@ import Resume from '../models/Resume.model';
 import { uploadPdfToCloudinary } from '../services/cloudinaryService';
 import { extractResumeFromPdf } from '../services/pdfParserService';
 import { generateAtsHtml } from '../services/pdfGeneratorService';
+import { analyzeAtsScore } from '../services/atsAnalyzerService';
 import { SectionName } from '../types/resume.types';
 import { AppError } from '../utils/AppError';
 import { asyncHandler } from '../utils/asyncHandler';
@@ -87,6 +88,17 @@ export const downloadResumePdf = asyncHandler(async (req: Request, res: Response
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}.pdf"`);
   res.send(pdfBuffer);
+});
+
+export const checkAtsScore = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const { jobDescription } = req.body as { jobDescription?: string };
+  if (!jobDescription?.trim()) return next(new AppError('Job description is required', 400));
+
+  const resume = await Resume.findOne().sort({ updatedAt: -1 });
+  if (!resume) return next(new AppError('No resume found. Please upload a CV first.', 404));
+
+  const analysis = await analyzeAtsScore(resume.sections, jobDescription.trim());
+  res.json({ success: true, data: analysis });
 });
 
 export const previewResumePdf = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {

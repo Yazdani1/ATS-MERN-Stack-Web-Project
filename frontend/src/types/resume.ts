@@ -84,3 +84,29 @@ export interface ResumeListItem {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface AtsJobTitleMatch {
+  score: number;
+  cvTitle: string;
+  jobTitle: string;
+  note: string;
+}
+
+export interface AtsSectionScores {
+  technicalSkills: number;
+  workExperience: number;
+  education: number;
+  projects: number;
+}
+
+export interface AtsAnalysis {
+  overallScore: number;
+  shortlistProbability: number;
+  jobTitleMatch: AtsJobTitleMatch;
+  sectionScores: AtsSectionScores;
+  matchedKeywords: string[];
+  missingKeywords: string[];
+  extraKeywords: string[];
+  recommendations: string[];
+  summary: string;
+}
