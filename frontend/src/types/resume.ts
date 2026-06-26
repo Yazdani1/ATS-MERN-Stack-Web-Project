@@ -18,6 +18,7 @@ export interface WorkExperienceEntry {
   endDate: string;
   employmentType: string;
   companyWebsite: string;
+  companyWebsiteLabel?: string;
   bullets: string[];
 }
 

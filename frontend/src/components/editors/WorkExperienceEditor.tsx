@@ -20,7 +20,7 @@ const EMPLOYMENT_TYPES = ['Full-Time', 'Part-Time', 'Working Student', 'Contract
 
 const emptyEntry = (): WorkExperienceEntry => ({
   id: uuidv4(), jobTitle: '', company: '', location: '',
-  startDate: '', endDate: '', employmentType: '', companyWebsite: '', bullets: [''],
+  startDate: '', endDate: '', employmentType: '', companyWebsite: '', companyWebsiteLabel: '', bullets: [''],
 });
 
 const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave }) => {
@@ -73,7 +73,8 @@ const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave }) =
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth size="small" label="Start Date (e.g. Sep 2023)" value={entry.startDate} onChange={(e) => update(entry.id, 'startDate', e.target.value)} /></Grid>
                 <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth size="small" label="End Date (or Present)" value={entry.endDate} onChange={(e) => update(entry.id, 'endDate', e.target.value)} /></Grid>
-                <Grid size={{ xs: 12 }}><TextField fullWidth size="small" label="Company Website" value={entry.companyWebsite} onChange={(e) => update(entry.id, 'companyWebsite', e.target.value)} /></Grid>
+                <Grid size={{ xs: 12, sm: 8 }}><TextField fullWidth size="small" label="Company Website URL" value={entry.companyWebsite} onChange={(e) => update(entry.id, 'companyWebsite', e.target.value)} /></Grid>
+                <Grid size={{ xs: 12, sm: 4 }}><TextField fullWidth size="small" label="Link Label (optional)" placeholder="Company website" value={entry.companyWebsiteLabel ?? ''} onChange={(e) => update(entry.id, 'companyWebsiteLabel', e.target.value)} helperText="Default: Company website" /></Grid>
               </Grid>
               <Divider sx={{ my: 2 }} />
               <Typography variant="subtitle2" gutterBottom>Bullet Points</Typography>

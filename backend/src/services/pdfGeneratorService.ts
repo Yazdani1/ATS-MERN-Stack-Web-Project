@@ -1,82 +1,143 @@
 import { ResumeSections } from '../types/resume.types';
 
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function ensureHttp(url: string): string {
+  if (!url) return '';
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+}
+
+function linkTag(url: string, label?: string): string {
+  const href = escapeHtml(ensureHttp(url));
+  const text = escapeHtml(label ?? url);
+  return `<a href="${href}">${text}</a>`;
+}
+
+function profileToHtml(html: string): string {
+  if (!html) return '';
+
+  if (html.includes('<li>') || html.includes('<ul>')) {
+    const items: string[] = [];
+    const liRegex = /<li[^>]*>([\s\S]*?)<\/li>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = liRegex.exec(html)) !== null) {
+      const text = m[1].replace(/<[^>]+>/g, '').trim();
+      if (text) items.push(text);
+    }
+    if (items.length > 0) {
+      return `<ul>${items.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
+    }
+  }
+
+  if (html.includes('<p>')) {
+    const paras: string[] = [];
+    const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = pRegex.exec(html)) !== null) {
+      const text = m[1].replace(/<[^>]+>/g, '').trim();
+      if (text) paras.push(text);
+    }
+    if (paras.length > 1) {
+      return `<ul>${paras.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
+    }
+    if (paras.length === 1) return `<p>${escapeHtml(paras[0])}</p>`;
+  }
+
+  const plain = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return plain ? `<ul><li>${escapeHtml(plain)}</li></ul>` : '';
 }
 
 export function generateAtsHtml(sections: ResumeSections): string {
-  const { personalInfo, profile, workExperience, technicalSkills, personalProjects, workCertificates, languages, education } = sections;
+  const {
+    personalInfo, profile, workExperience, technicalSkills,
+    personalProjects, workCertificates, languages, education,
+  } = sections;
 
-  const sectionHeader = (title: string) => `
-    <div class="section-header">${escapeHtml(title)}</div>
-  `;
+  const sectionHeader = (title: string) =>
+    `<div class="section-header">${escapeHtml(title)}</div>`;
 
-  const bullets = (items: string[]) =>
-    items.length > 0
-      ? `<ul>${items.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
+  // Work experience
+  const workExpHtml = workExperience.map((w) => {
+    const metaParts: string[] = [];
+    if (w.company) metaParts.push(`<strong>${escapeHtml(w.company)}</strong>`);
+    if (w.location) metaParts.push(escapeHtml(w.location));
+    if (w.startDate) {
+      const dateStr = w.endDate && w.endDate !== w.startDate
+        ? `${escapeHtml(w.startDate)} – ${escapeHtml(w.endDate)}`
+        : escapeHtml(w.startDate);
+      metaParts.push(`<strong>${dateStr}</strong>`);
+    }
+    if (w.employmentType) metaParts.push(`<span class="nowrap"><strong>${escapeHtml(w.employmentType)}</strong></span>`);
+
+    const bulletsHtml = w.bullets.filter(Boolean).length > 0
+      ? `<ul>${w.bullets.filter(Boolean).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
       : '';
 
-  const workExpHtml = workExperience
-    .map(
-      (w) => `
+    return `
       <div class="entry">
-        <div class="entry-header">
-          <span class="entry-title">${escapeHtml(w.jobTitle)}</span>
-        </div>
-        <div class="entry-meta">
-          ${[w.company, w.location].filter(Boolean).map(escapeHtml).join(' | ')}
-          ${w.startDate ? ` | ${escapeHtml(w.startDate)} – ${escapeHtml(w.endDate || 'Present')}` : ''}
-          ${w.employmentType ? ` | ${escapeHtml(w.employmentType)}` : ''}
-        </div>
-        ${bullets(w.bullets)}
-        ${w.companyWebsite ? `<div class="website">Company website: ${escapeHtml(w.companyWebsite)}</div>` : ''}
-      </div>`
-    )
-    .join('');
+        <div class="entry-title">${escapeHtml(w.jobTitle)}</div>
+        ${metaParts.length > 0 ? `<div class="entry-meta">${metaParts.join(' | ')}</div>` : ''}
+        ${bulletsHtml}
+        ${w.companyWebsite ? `<div class="website">${escapeHtml(w.companyWebsiteLabel?.trim() || 'Company website')}: ${linkTag(w.companyWebsite)}</div>` : ''}
+      </div>`;
+  }).join('');
 
-  const skillsHtml = technicalSkills
-    .map(
-      (s) => `<div class="skill-row"><strong>${escapeHtml(s.category)}:</strong> ${escapeHtml(s.skills)}</div>`
-    )
-    .join('');
+  // Technical skills
+  const skillsHtml = technicalSkills.map((s) =>
+    `<div class="skill-row"><strong>${escapeHtml(s.category)}:</strong> ${escapeHtml(s.skills)}</div>`
+  ).join('');
 
-  const projectsHtml = personalProjects
-    .map(
-      (p) => `
+  // Projects: Live Demo + Source Code as bullet points inside the same list
+  const projectsHtml = personalProjects.map((p) => {
+    const listItems: string[] = [
+      ...p.bullets.filter(Boolean).map((b) => `<li>${escapeHtml(b)}</li>`),
+    ];
+    if (p.liveDemo) {
+      listItems.push(`<li><strong>Live Demo:</strong> ${linkTag(p.liveDemo)}</li>`);
+    }
+    p.sourceCodeLinks.forEach((l) => {
+      if (l.url) listItems.push(`<li><strong>${escapeHtml(l.label)}:</strong> ${linkTag(l.url)}</li>`);
+    });
+
+    return `
       <div class="entry">
         <div class="entry-title">${escapeHtml(p.title)}</div>
-        ${bullets(p.bullets)}
-        ${p.liveDemo ? `<div class="project-link"><strong>Live Demo:</strong> ${escapeHtml(p.liveDemo)}</div>` : ''}
-        ${p.sourceCodeLinks.map((l) => `<div class="project-link"><strong>${escapeHtml(l.label)}:</strong> ${escapeHtml(l.url)}</div>`).join('')}
-      </div>`
-    )
-    .join('');
+        ${listItems.length > 0 ? `<ul>${listItems.join('')}</ul>` : ''}
+      </div>`;
+  }).join('');
 
-  const certsHtml = workCertificates
-    .map((c) => `<div class="cert-row"><strong>${escapeHtml(c.company)}:</strong> ${escapeHtml(c.certificateUrl)}</div>`)
-    .join('');
+  // Certificates
+  const certsHtml = workCertificates.map((c) => {
+    const urlDisplay = c.certificateUrl ? ` ${linkTag(c.certificateUrl, 'View certificate')}` : '';
+    return `<div class="cert-row"><strong>${escapeHtml(c.company)}:</strong>${urlDisplay}</div>`;
+  }).join('');
 
-  const eduHtml = education
-    .map(
-      (e) => `
+  // Education
+  const eduHtml = education.map((e) => {
+    const metaParts: string[] = [];
+    if (e.institution) metaParts.push(escapeHtml(e.institution));
+    if (e.location) metaParts.push(escapeHtml(e.location));
+    if (e.startDate || e.endDate) {
+      const dateStr = e.startDate && e.endDate && e.startDate !== e.endDate
+        ? `${escapeHtml(e.startDate)} – ${escapeHtml(e.endDate)}`
+        : escapeHtml(e.endDate || e.startDate);
+      metaParts.push(dateStr);
+    }
+
+    return `
       <div class="entry">
         <div class="entry-title">${escapeHtml(e.degree)}</div>
-        <div class="entry-meta">
-          ${[e.institution, e.location].filter(Boolean).map(escapeHtml).join(' | ')}
-          ${e.startDate ? ` | ${escapeHtml(e.startDate)} – ${escapeHtml(e.endDate)}` : ''}
-        </div>
-      </div>`
-    )
-    .join('');
+        ${metaParts.length > 0 ? `<div class="entry-meta">${metaParts.join(' | ')}</div>` : ''}
+      </div>`;
+  }).join('');
 
-  const profileText = stripHtml(profile.content);
+  const profileHtml = profileToHtml(profile.content);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -87,70 +148,68 @@ export function generateAtsHtml(sections: ResumeSections): string {
   body {
     font-family: Arial, sans-serif;
     font-size: 10.5pt;
-    line-height: 1.45;
+    line-height: 1.5;
     color: #000;
-    padding: 0.75in;
+    padding: 0.65in 0.75in;
     background: #fff;
   }
   .name {
-    font-size: 20pt;
+    font-size: 22pt;
     font-weight: bold;
     text-align: center;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
-  .job-title {
+  .job-title-header {
     font-size: 12pt;
     font-weight: bold;
     text-align: center;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .contact-row {
     text-align: center;
     font-size: 9.5pt;
-    margin-bottom: 3px;
-    color: #222;
+    margin-bottom: 2px;
+    color: #111;
   }
-  .work-auth {
+  .work-auth-header {
     text-align: center;
-    font-size: 9pt;
-    color: #444;
-    margin-bottom: 14px;
+    font-size: 9.5pt;
+    color: #111;
+    margin-bottom: 12px;
+    margin-top: 2px;
   }
   .section-header {
-    font-size: 11pt;
+    font-size: 10.5pt;
     font-weight: bold;
     text-transform: uppercase;
-    border-bottom: 1.5px solid #000;
-    padding-bottom: 2px;
-    margin-top: 14px;
-    margin-bottom: 6px;
-    letter-spacing: 0.5px;
+    border-bottom: 1px solid #000;
+    padding-bottom: 1px;
+    margin-top: 11px;
+    margin-bottom: 5px;
   }
   .entry { margin-bottom: 8px; }
-  .entry-header { display: flex; justify-content: space-between; }
   .entry-title { font-weight: bold; font-size: 10.5pt; }
-  .entry-meta { font-size: 9.5pt; color: #333; margin-bottom: 2px; }
-  ul { padding-left: 18px; margin: 3px 0; }
-  li { margin-bottom: 2px; }
-  .skill-row { margin-bottom: 3px; font-size: 10pt; }
-  .project-link { font-size: 9.5pt; color: #333; margin-top: 2px; }
-  .cert-row { margin-bottom: 3px; }
-  .website { font-size: 9pt; color: #555; }
+  .entry-meta { font-size: 9.5pt; color: #000; margin-bottom: 2px; }
+  .nowrap { white-space: nowrap; }
+  ul { padding-left: 22px; margin: 4px 0 2px 12px; list-style-type: disc; }
+  li { margin-bottom: 3px; font-size: 10pt; line-height: 1.5; padding-left: 2px; }
+  .skill-row { margin-bottom: 3px; font-size: 10pt; line-height: 1.5; }
+  .website { font-size: 9pt; color: #333; margin-top: 2px; }
+  .cert-row { margin-bottom: 3px; font-size: 10pt; }
+  p { margin-bottom: 3px; font-size: 10pt; }
+  a { color: #1155CC; text-decoration: underline; }
 </style>
 </head>
 <body>
-  <div class="name">${escapeHtml(personalInfo.fullName)}</div>
-  <div class="job-title">${escapeHtml(personalInfo.jobTitle)}</div>
-  <div class="contact-row">
-    ${[personalInfo.address, personalInfo.email, personalInfo.phone].filter(Boolean).map(escapeHtml).join(' | ')}
-  </div>
-  ${personalInfo.github || personalInfo.linkedin ? `
-  <div class="contact-row">
-    ${[personalInfo.github, personalInfo.linkedin].filter(Boolean).map(escapeHtml).join(' | ')}
-  </div>` : ''}
-  ${personalInfo.workAuthorization ? `<div class="work-auth">${escapeHtml(personalInfo.workAuthorization)}</div>` : ''}
 
-  ${profileText ? `${sectionHeader('PROFILE')}<p>${escapeHtml(profileText)}</p>` : ''}
+  <div class="name">${escapeHtml(personalInfo.fullName)}</div>
+  <div class="job-title-header">${escapeHtml(personalInfo.jobTitle)}</div>
+  ${personalInfo.address ? `<div class="contact-row">${escapeHtml(personalInfo.address)}</div>` : ''}
+  ${personalInfo.email || personalInfo.phone ? `<div class="contact-row">${[personalInfo.email ? `<a href="mailto:${escapeHtml(personalInfo.email)}">${escapeHtml(personalInfo.email)}</a>` : '', personalInfo.phone ? escapeHtml(personalInfo.phone) : ''].filter(Boolean).join(' | ')}</div>` : ''}
+  ${(personalInfo.github?.match(/github/i) || personalInfo.linkedin?.match(/linkedin/i)) ? `<div class="contact-row">${[personalInfo.github?.match(/github/i) ? linkTag(personalInfo.github, 'GitHub') : '', personalInfo.linkedin?.match(/linkedin/i) ? linkTag(personalInfo.linkedin, 'LinkedIn') : ''].filter(Boolean).join(' | ')}</div>` : ''}
+  ${personalInfo.workAuthorization ? `<div class="work-auth-header">${escapeHtml(personalInfo.workAuthorization)}</div>` : ''}
+
+  ${profileHtml ? `${sectionHeader('PROFILE')}${profileHtml}` : ''}
 
   ${workExpHtml ? `${sectionHeader('WORK EXPERIENCE')}${workExpHtml}` : ''}
 
@@ -165,6 +224,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
   ${languages.length > 0 ? `${sectionHeader('LANGUAGES')}<p>${languages.map(escapeHtml).join(' | ')}</p>` : ''}
 
   ${eduHtml ? `${sectionHeader('EDUCATION')}${eduHtml}` : ''}
+
 </body>
 </html>`;
 }

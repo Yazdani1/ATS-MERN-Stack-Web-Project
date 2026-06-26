@@ -1,5 +1,5 @@
-import * as pdfParseModule from 'pdf-parse';
-const pdfParse = (pdfParseModule as any).default ?? pdfParseModule;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const pdfParse = require('pdf-parse') as (buffer: Buffer) => Promise<{ text: string }>;
 import { v4 as uuidv4 } from 'uuid';
 import {
   ResumeSections,

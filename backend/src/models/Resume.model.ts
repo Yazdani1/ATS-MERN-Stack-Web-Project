@@ -29,6 +29,7 @@ const WorkExperienceSchema = new Schema({
   endDate: { type: String, default: '' },
   employmentType: { type: String, default: '' },
   companyWebsite: { type: String, default: '' },
+  companyWebsiteLabel: { type: String, default: '' },
   bullets: [{ type: String }],
 }, { _id: false });
 
