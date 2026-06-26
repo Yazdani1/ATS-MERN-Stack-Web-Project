@@ -1,0 +1,69 @@
+export interface PersonalInfo {
+  fullName: string;
+  jobTitle: string;
+  address: string;
+  email: string;
+  phone: string;
+  github: string;
+  linkedin: string;
+  workAuthorization: string;
+}
+
+export interface WorkExperienceEntry {
+  id: string;
+  jobTitle: string;
+  company: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  employmentType: string;
+  companyWebsite: string;
+  bullets: string[];
+}
+
+export interface TechnicalSkillCategory {
+  id: string;
+  category: string;
+  skills: string;
+}
+
+export interface SourceCodeLink {
+  label: string;
+  url: string;
+}
+
+export interface PersonalProject {
+  id: string;
+  title: string;
+  bullets: string[];
+  liveDemo: string;
+  sourceCodeLinks: SourceCodeLink[];
+}
+
+export interface WorkCertificate {
+  id: string;
+  company: string;
+  certificateUrl: string;
+}
+
+export interface EducationEntry {
+  id: string;
+  degree: string;
+  institution: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface ResumeSections {
+  personalInfo: PersonalInfo;
+  profile: { content: string };
+  workExperience: WorkExperienceEntry[];
+  technicalSkills: TechnicalSkillCategory[];
+  personalProjects: PersonalProject[];
+  workCertificates: WorkCertificate[];
+  languages: string[];
+  education: EducationEntry[];
+}
+
+export type SectionName = keyof ResumeSections;
