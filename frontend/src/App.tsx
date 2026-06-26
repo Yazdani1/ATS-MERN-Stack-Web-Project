@@ -8,6 +8,7 @@ const HomePage = lazy(() => import('@/pages/HomePage'));
 const ResumeEditorPage = lazy(() => import('@/pages/ResumeEditorPage'));
 const PreviewPage = lazy(() => import('@/pages/PreviewPage'));
 const AtsScorePage = lazy(() => import('@/pages/AtsScorePage'));
+const JobApplicationsPage = lazy(() => import('@/pages/JobApplicationsPage'));
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/resume/:id" element={<ResumeEditorPage />} />
             <Route path="/preview/:id" element={<PreviewPage />} />
             <Route path="/ats-check" element={<AtsScorePage />} />
+            <Route path="/job-applications" element={<JobApplicationsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>

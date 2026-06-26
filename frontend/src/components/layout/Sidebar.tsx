@@ -20,6 +20,7 @@ import SchoolIcon from '@mui/icons-material/School';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AssessmentIcon from '@mui/icons-material/Assessment';
+import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
 import { useNavigate, useMatch, useLocation } from 'react-router-dom';
 import { SvgIconComponent } from '@mui/icons-material';
 
@@ -58,7 +59,8 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
   const isEditorPage = !!editorMatch;
   const isPreviewPage = !!previewMatch;
   const isAtsPage = pathname === '/ats-check';
-  const isHomePage = !isEditorPage && !isPreviewPage && !isAtsPage;
+  const isJobAppsPage = pathname === '/job-applications';
+  const isHomePage = !isEditorPage && !isPreviewPage && !isAtsPage && !isJobAppsPage;
   const resumeId = editorMatch?.params.id ?? previewMatch?.params.id;
 
   const scrollToSection = (key: string) =>
@@ -149,6 +151,26 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
               <AssessmentIcon />
             </ListItemIcon>
             {open && <ListItemText primary="ATS Score Check" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
+          </ListItemButton>
+        </Tooltip>
+
+        {/* Job Applications */}
+        <Tooltip title={open ? '' : 'Job Applications'} placement="right">
+          <ListItemButton
+            onClick={() => navigate('/job-applications')}
+            selected={isJobAppsPage}
+            sx={{
+              borderRadius: 1.5,
+              mb: 0.5,
+              justifyContent: open ? 'initial' : 'center',
+              '&.Mui-selected': { bgcolor: '#1e40af', '&:hover': { bgcolor: '#1d4ed8' } },
+              '&:hover': { bgcolor: '#1e293b' },
+            }}
+          >
+            <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
+              <BusinessCenterIcon />
+            </ListItemIcon>
+            {open && <ListItemText primary="Job Applications" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
           </ListItemButton>
         </Tooltip>
 

@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
 import resumeRoutes from './routes/resumeRoutes';
+import jobApplicationRoutes from './routes/jobApplicationRoutes';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
@@ -14,6 +15,7 @@ app.use(cors({ origin: process.env.CLIENT_URL ?? 'http://localhost:3000', creden
 app.use(express.json({ limit: '10mb' }));
 
 app.use('/api/resume', resumeRoutes);
+app.use('/api/job-applications', jobApplicationRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
