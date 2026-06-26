@@ -69,7 +69,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
     if (w.location) metaParts.push(escapeHtml(w.location));
     if (w.startDate) {
       const dateStr = w.endDate && w.endDate !== w.startDate
-        ? `${escapeHtml(w.startDate)} – ${escapeHtml(w.endDate)}`
+        ? `${escapeHtml(w.startDate)} - ${escapeHtml(w.endDate)}`
         : escapeHtml(w.startDate);
       metaParts.push(`<strong>${dateStr}</strong>`);
     }
@@ -125,7 +125,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
     if (e.location) metaParts.push(escapeHtml(e.location));
     if (e.startDate || e.endDate) {
       const dateStr = e.startDate && e.endDate && e.startDate !== e.endDate
-        ? `${escapeHtml(e.startDate)} – ${escapeHtml(e.endDate)}`
+        ? `${escapeHtml(e.startDate)} - ${escapeHtml(e.endDate)}`
         : escapeHtml(e.endDate || e.startDate);
       metaParts.push(dateStr);
     }
@@ -150,7 +150,6 @@ export function generateAtsHtml(sections: ResumeSections): string {
     font-size: 10.5pt;
     line-height: 1.5;
     color: #000;
-    padding: 0.65in 0.75in;
     background: #fff;
   }
   .name {
@@ -204,9 +203,12 @@ export function generateAtsHtml(sections: ResumeSections): string {
 
   <div class="name">${escapeHtml(personalInfo.fullName)}</div>
   <div class="job-title-header">${escapeHtml(personalInfo.jobTitle)}</div>
-  ${personalInfo.address ? `<div class="contact-row">${escapeHtml(personalInfo.address)}</div>` : ''}
-  ${personalInfo.email || personalInfo.phone ? `<div class="contact-row">${[personalInfo.email ? `<a href="mailto:${escapeHtml(personalInfo.email)}">${escapeHtml(personalInfo.email)}</a>` : '', personalInfo.phone ? escapeHtml(personalInfo.phone) : ''].filter(Boolean).join(' | ')}</div>` : ''}
-  ${(personalInfo.github?.match(/github/i) || personalInfo.linkedin?.match(/linkedin/i)) ? `<div class="contact-row">${[personalInfo.github?.match(/github/i) ? linkTag(personalInfo.github, 'GitHub') : '', personalInfo.linkedin?.match(/linkedin/i) ? linkTag(personalInfo.linkedin, 'LinkedIn') : ''].filter(Boolean).join(' | ')}</div>` : ''}
+  <div class="contact-row">${[
+      personalInfo.address ? escapeHtml(personalInfo.address.split('|')[0].trim()) : '',
+      personalInfo.email ? `<a href="mailto:${escapeHtml(personalInfo.email)}">${escapeHtml(personalInfo.email)}</a>` : '',
+      personalInfo.phone ? escapeHtml(personalInfo.phone) : '',
+    ].filter(Boolean).join(' | ')}</div>
+  ${(personalInfo.github?.match(/github/i) || personalInfo.linkedin?.match(/linkedin/i)) ? `<div class="contact-row">${[personalInfo.github?.match(/github/i) ? linkTag(personalInfo.github) : '', personalInfo.linkedin?.match(/linkedin/i) ? linkTag(personalInfo.linkedin) : ''].filter(Boolean).join(' | ')}</div>` : ''}
   ${personalInfo.workAuthorization ? `<div class="work-auth-header">${escapeHtml(personalInfo.workAuthorization)}</div>` : ''}
 
   ${profileHtml ? `${sectionHeader('PROFILE')}${profileHtml}` : ''}

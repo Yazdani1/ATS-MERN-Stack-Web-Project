@@ -65,6 +65,15 @@ export const deleteResume = asyncHandler(async (req: Request, res: Response, nex
   res.json({ success: true, message: 'Resume deleted' });
 });
 
+async function htmlToPdfBuffer(html: string): Promise<Buffer> {
+  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+  const page = await browser.newPage();
+  await page.setContent(html, { waitUntil: 'load' });
+  const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true, margin: { top: '0.65in', right: '0.75in', bottom: '0.65in', left: '0.75in' } });
+  await browser.close();
+  return Buffer.from(pdfBuffer);
+}
+
 export const downloadResumePdf = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
   const resume = await Resume.findById(req.params.id);
   if (!resume) return next(new AppError('Resume not found', 404));
@@ -73,21 +82,20 @@ export const downloadResumePdf = asyncHandler(async (req: Request, res: Response
     || resume.originalFileName.replace('.pdf', '');
   const safeFileName = fileName.replace(/[^a-zA-Z0-9_\-. ]/g, '_');
 
-  const html = generateAtsHtml(resume.sections);
-  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-  const page = await browser.newPage();
-  await page.setContent(html, { waitUntil: 'load' });
-  const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
-  await browser.close();
+  const pdfBuffer = await htmlToPdfBuffer(generateAtsHtml(resume.sections));
 
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}.pdf"`);
-  res.send(Buffer.from(pdfBuffer));
+  res.send(pdfBuffer);
 });
 
 export const previewResumePdf = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
   const resume = await Resume.findById(req.params.id);
   if (!resume) return next(new AppError('Resume not found', 404));
-  res.setHeader('Content-Type', 'text/html');
-  res.send(generateAtsHtml(resume.sections));
+
+  const pdfBuffer = await htmlToPdfBuffer(generateAtsHtml(resume.sections));
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', 'inline; filename="preview.pdf"');
+  res.send(pdfBuffer);
 });
