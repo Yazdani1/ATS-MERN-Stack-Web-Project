@@ -1,0 +1,93 @@
+import { Request, Response, NextFunction } from 'express';
+import Resume from '../models/Resume.model';
+import { uploadPdfToCloudinary } from '../services/cloudinaryService';
+import { extractResumeFromPdf } from '../services/pdfParserService';
+import { generateAtsHtml } from '../services/pdfGeneratorService';
+import { SectionName } from '../types/resume.types';
+import { AppError } from '../utils/AppError';
+import { asyncHandler } from '../utils/asyncHandler';
+import puppeteer from 'puppeteer';
+
+const VALID_SECTIONS: SectionName[] = [
+  'personalInfo', 'profile', 'workExperience', 'technicalSkills',
+  'personalProjects', 'workCertificates', 'languages', 'education',
+];
+
+export const uploadResume = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  if (!req.file) return next(new AppError('No file uploaded', 400));
+
+  const [cloudinaryUrl, sections] = await Promise.all([
+    uploadPdfToCloudinary(req.file.buffer, req.file.originalname),
+    extractResumeFromPdf(req.file.buffer),
+  ]);
+
+  const resume = await Resume.create({
+    originalFileUrl: cloudinaryUrl,
+    originalFileName: req.file.originalname,
+    sections,
+  });
+
+  res.status(201).json({ success: true, data: resume });
+});
+
+export const getAllResumes = asyncHandler(async (_req: Request, res: Response) => {
+  const resumes = await Resume.find({}, '_id originalFileName updatedAt createdAt').sort({ updatedAt: -1 });
+  res.json({ success: true, data: resumes });
+});
+
+export const getResumeById = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const resume = await Resume.findById(req.params.id);
+  if (!resume) return next(new AppError('Resume not found', 404));
+  res.json({ success: true, data: resume });
+});
+
+export const updateSection = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const { id, sectionName } = req.params as { id: string; sectionName: SectionName };
+
+  if (!VALID_SECTIONS.includes(sectionName)) {
+    return next(new AppError('Invalid section name', 400));
+  }
+
+  const resume = await Resume.findByIdAndUpdate(
+    id,
+    { $set: { [`sections.${sectionName}`]: req.body.data } },
+    { new: true, runValidators: true }
+  );
+
+  if (!resume) return next(new AppError('Resume not found', 404));
+
+  res.json({ success: true, section: sectionName, data: (resume.sections as any)[sectionName] });
+});
+
+export const deleteResume = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const result = await Resume.findByIdAndDelete(req.params.id);
+  if (!result) return next(new AppError('Resume not found', 404));
+  res.json({ success: true, message: 'Resume deleted' });
+});
+
+export const downloadResumePdf = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const resume = await Resume.findById(req.params.id);
+  if (!resume) return next(new AppError('Resume not found', 404));
+
+  const fileName = (req.body.fileName as string | undefined)?.trim()
+    || resume.originalFileName.replace('.pdf', '');
+  const safeFileName = fileName.replace(/[^a-zA-Z0-9_\-. ]/g, '_');
+
+  const html = generateAtsHtml(resume.sections);
+  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+  const page = await browser.newPage();
+  await page.setContent(html, { waitUntil: 'load' });
+  const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
+  await browser.close();
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}.pdf"`);
+  res.send(Buffer.from(pdfBuffer));
+});
+
+export const previewResumePdf = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const resume = await Resume.findById(req.params.id);
+  if (!resume) return next(new AppError('Resume not found', 404));
+  res.setHeader('Content-Type', 'text/html');
+  res.send(generateAtsHtml(resume.sections));
+});
