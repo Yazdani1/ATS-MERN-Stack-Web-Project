@@ -21,8 +21,11 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import LogoutIcon from '@mui/icons-material/Logout';
 import { useNavigate, useMatch, useLocation } from 'react-router-dom';
 import { SvgIconComponent } from '@mui/icons-material';
+import { useAuthContext } from '@/context/AuthContext';
 
 const DRAWER_WIDTH = 240;
 const COLLAPSED_WIDTH = 64;
@@ -49,9 +52,17 @@ interface SidebarProps {
   onToggle: () => void;
 }
 
+const navItemSx = {
+  borderRadius: 1.5,
+  mb: 0.5,
+  '&.Mui-selected': { bgcolor: '#1e40af', '&:hover': { bgcolor: '#1d4ed8' } },
+  '&:hover': { bgcolor: '#1e293b' },
+};
+
 const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { logout, user } = useAuthContext();
   const editorMatch = useMatch('/resume/:id');
   const previewMatch = useMatch('/preview/:id');
   const [sectionsExpanded, setSectionsExpanded] = useState(true);
@@ -60,7 +71,8 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
   const isPreviewPage = !!previewMatch;
   const isAtsPage = pathname === '/ats-check';
   const isJobAppsPage = pathname === '/job-applications';
-  const isHomePage = !isEditorPage && !isPreviewPage && !isAtsPage && !isJobAppsPage;
+  const isAccountPage = pathname === '/account';
+  const isHomePage = !isEditorPage && !isPreviewPage && !isAtsPage && !isJobAppsPage && !isAccountPage;
   const resumeId = editorMatch?.params.id ?? previewMatch?.params.id;
 
   const scrollToSection = (key: string) =>
@@ -80,6 +92,8 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
           color: '#f1f5f9',
           borderRight: 'none',
           boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',
         },
       }}
     >
@@ -91,6 +105,7 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
           justifyContent: open ? 'space-between' : 'center',
           px: 1.5,
           minHeight: 64,
+          flexShrink: 0,
         }}
       >
         {open && (
@@ -111,176 +126,207 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
         </Tooltip>
       </Box>
 
-      <Divider sx={{ borderColor: '#1e293b' }} />
+      <Divider sx={{ borderColor: '#1e293b', flexShrink: 0 }} />
 
-      <List sx={{ pt: 1, px: 0.5 }}>
-        {/* Home */}
-        <Tooltip title={open ? '' : 'Home'} placement="right">
-          <ListItemButton
-            onClick={() => navigate('/')}
-            selected={isHomePage}
-            sx={{
-              borderRadius: 1.5,
-              mb: 0.5,
-              justifyContent: open ? 'initial' : 'center',
-              '&.Mui-selected': { bgcolor: '#1e40af', '&:hover': { bgcolor: '#1d4ed8' } },
-              '&:hover': { bgcolor: '#1e293b' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
-              <HomeIcon />
-            </ListItemIcon>
-            {open && <ListItemText primary="Home" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
-          </ListItemButton>
-        </Tooltip>
+      {/* Main nav — scrollable */}
+      <Box sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
+        <List sx={{ pt: 1, px: 0.5 }}>
+          {/* Home */}
+          <Tooltip title={open ? '' : 'Home'} placement="right">
+            <ListItemButton
+              onClick={() => navigate('/')}
+              selected={isHomePage}
+              sx={{ ...navItemSx, justifyContent: open ? 'initial' : 'center' }}
+            >
+              <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
+                <HomeIcon />
+              </ListItemIcon>
+              {open && <ListItemText primary="Home" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
+            </ListItemButton>
+          </Tooltip>
 
-        {/* ATS Score Check */}
-        <Tooltip title={open ? '' : 'ATS Score Check'} placement="right">
-          <ListItemButton
-            onClick={() => navigate('/ats-check')}
-            selected={isAtsPage}
-            sx={{
-              borderRadius: 1.5,
-              mb: 0.5,
-              justifyContent: open ? 'initial' : 'center',
-              '&.Mui-selected': { bgcolor: '#1e40af', '&:hover': { bgcolor: '#1d4ed8' } },
-              '&:hover': { bgcolor: '#1e293b' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
-              <AssessmentIcon />
-            </ListItemIcon>
-            {open && <ListItemText primary="ATS Score Check" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
-          </ListItemButton>
-        </Tooltip>
+          {/* ATS Score Check */}
+          <Tooltip title={open ? '' : 'ATS Score Check'} placement="right">
+            <ListItemButton
+              onClick={() => navigate('/ats-check')}
+              selected={isAtsPage}
+              sx={{ ...navItemSx, justifyContent: open ? 'initial' : 'center' }}
+            >
+              <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
+                <AssessmentIcon />
+              </ListItemIcon>
+              {open && <ListItemText primary="ATS Score Check" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
+            </ListItemButton>
+          </Tooltip>
 
-        {/* Job Applications */}
-        <Tooltip title={open ? '' : 'Job Applications'} placement="right">
-          <ListItemButton
-            onClick={() => navigate('/job-applications')}
-            selected={isJobAppsPage}
-            sx={{
-              borderRadius: 1.5,
-              mb: 0.5,
-              justifyContent: open ? 'initial' : 'center',
-              '&.Mui-selected': { bgcolor: '#1e40af', '&:hover': { bgcolor: '#1d4ed8' } },
-              '&:hover': { bgcolor: '#1e293b' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
-              <BusinessCenterIcon />
-            </ListItemIcon>
-            {open && <ListItemText primary="Job Applications" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
-          </ListItemButton>
-        </Tooltip>
+          {/* Job Applications */}
+          <Tooltip title={open ? '' : 'Job Applications'} placement="right">
+            <ListItemButton
+              onClick={() => navigate('/job-applications')}
+              selected={isJobAppsPage}
+              sx={{ ...navItemSx, justifyContent: open ? 'initial' : 'center' }}
+            >
+              <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
+                <BusinessCenterIcon />
+              </ListItemIcon>
+              {open && <ListItemText primary="Job Applications" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
+            </ListItemButton>
+          </Tooltip>
 
-        {/* Editor page: collapsible sections */}
-        {isEditorPage && (
-          <>
-            <Divider sx={{ borderColor: '#1e293b', my: 1 }} />
+          {/* Editor page: collapsible sections */}
+          {isEditorPage && (
+            <>
+              <Divider sx={{ borderColor: '#1e293b', my: 1 }} />
 
-            {open ? (
-              <>
-                <ListItemButton
-                  onClick={() => setSectionsExpanded((v) => !v)}
-                  sx={{ borderRadius: 1.5, mb: 0.5, '&:hover': { bgcolor: '#1e293b' } }}
-                >
-                  <ListItemIcon sx={{ minWidth: 0, mr: 2, color: '#64748b', justifyContent: 'center' }}>
-                    <ArticleIcon fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary="Sections"
-                    slotProps={{
-                      primary: {
-                        style: {
-                          color: '#94a3b8',
-                          fontSize: '0.7rem',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.1em',
-                          fontWeight: 700,
-                        },
-                      },
-                    }}
-                  />
-                  {sectionsExpanded
-                    ? <ExpandLessIcon sx={{ color: '#64748b', fontSize: 18 }} />
-                    : <ExpandMoreIcon sx={{ color: '#64748b', fontSize: 18 }} />
-                  }
-                </ListItemButton>
-
-                <Collapse in={sectionsExpanded} timeout="auto" unmountOnExit>
-                  <List component="div" disablePadding>
-                    {SECTIONS.map(({ key, label, Icon }) => (
-                      <ListItemButton
-                        key={key}
-                        onClick={() => scrollToSection(key)}
-                        sx={{ pl: 3, borderRadius: 1.5, mb: 0.25, '&:hover': { bgcolor: '#1e293b' } }}
-                      >
-                        <ListItemIcon sx={{ minWidth: 0, mr: 1.5, color: '#60a5fa', justifyContent: 'center' }}>
-                          <Icon sx={{ fontSize: 18 }} />
-                        </ListItemIcon>
-                        <ListItemText
-                          primary={label}
-                          slotProps={{ primary: { style: { color: '#cbd5e1', fontSize: '0.875rem' } } }}
-                        />
-                      </ListItemButton>
-                    ))}
-                  </List>
-                </Collapse>
-              </>
-            ) : (
-              SECTIONS.map(({ key, label, Icon }) => (
-                <Tooltip title={label} placement="right" key={key}>
+              {open ? (
+                <>
                   <ListItemButton
-                    onClick={() => scrollToSection(key)}
-                    sx={{ justifyContent: 'center', borderRadius: 1.5, mb: 0.25, '&:hover': { bgcolor: '#1e293b' } }}
+                    onClick={() => setSectionsExpanded((v) => !v)}
+                    sx={{ borderRadius: 1.5, mb: 0.5, '&:hover': { bgcolor: '#1e293b' } }}
                   >
-                    <ListItemIcon sx={{ minWidth: 0, color: '#60a5fa', justifyContent: 'center' }}>
-                      <Icon sx={{ fontSize: 20 }} />
+                    <ListItemIcon sx={{ minWidth: 0, mr: 2, color: '#64748b', justifyContent: 'center' }}>
+                      <ArticleIcon fontSize="small" />
                     </ListItemIcon>
+                    <ListItemText
+                      primary="Sections"
+                      slotProps={{
+                        primary: {
+                          style: {
+                            color: '#94a3b8',
+                            fontSize: '0.7rem',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.1em',
+                            fontWeight: 700,
+                          },
+                        },
+                      }}
+                    />
+                    {sectionsExpanded
+                      ? <ExpandLessIcon sx={{ color: '#64748b', fontSize: 18 }} />
+                      : <ExpandMoreIcon sx={{ color: '#64748b', fontSize: 18 }} />
+                    }
                   </ListItemButton>
-                </Tooltip>
-              ))
-            )}
-          </>
-        )}
 
-        {/* Preview page: back to editor */}
-        {isPreviewPage && resumeId && (
-          <>
-            <Divider sx={{ borderColor: '#1e293b', my: 1 }} />
+                  <Collapse in={sectionsExpanded} timeout="auto" unmountOnExit>
+                    <List component="div" disablePadding>
+                      {SECTIONS.map(({ key, label, Icon }) => (
+                        <ListItemButton
+                          key={key}
+                          onClick={() => scrollToSection(key)}
+                          sx={{ pl: 3, borderRadius: 1.5, mb: 0.25, '&:hover': { bgcolor: '#1e293b' } }}
+                        >
+                          <ListItemIcon sx={{ minWidth: 0, mr: 1.5, color: '#60a5fa', justifyContent: 'center' }}>
+                            <Icon sx={{ fontSize: 18 }} />
+                          </ListItemIcon>
+                          <ListItemText
+                            primary={label}
+                            slotProps={{ primary: { style: { color: '#cbd5e1', fontSize: '0.875rem' } } }}
+                          />
+                        </ListItemButton>
+                      ))}
+                    </List>
+                  </Collapse>
+                </>
+              ) : (
+                SECTIONS.map(({ key, label, Icon }) => (
+                  <Tooltip title={label} placement="right" key={key}>
+                    <ListItemButton
+                      onClick={() => scrollToSection(key)}
+                      sx={{ justifyContent: 'center', borderRadius: 1.5, mb: 0.25, '&:hover': { bgcolor: '#1e293b' } }}
+                    >
+                      <ListItemIcon sx={{ minWidth: 0, color: '#60a5fa', justifyContent: 'center' }}>
+                        <Icon sx={{ fontSize: 20 }} />
+                      </ListItemIcon>
+                    </ListItemButton>
+                  </Tooltip>
+                ))
+              )}
+            </>
+          )}
 
-            <Tooltip title={open ? '' : 'Back to Editor'} placement="right">
-              <ListItemButton
-                onClick={() => navigate(`/resume/${resumeId}`)}
-                sx={{ borderRadius: 1.5, mb: 0.5, justifyContent: open ? 'initial' : 'center', '&:hover': { bgcolor: '#1e293b' } }}
-              >
-                <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
-                  <ArrowBackIcon />
-                </ListItemIcon>
-                {open && <ListItemText primary="Back to Editor" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
-              </ListItemButton>
-            </Tooltip>
+          {/* Preview page: back to editor */}
+          {isPreviewPage && resumeId && (
+            <>
+              <Divider sx={{ borderColor: '#1e293b', my: 1 }} />
 
-            <Tooltip title={open ? '' : 'Preview'} placement="right">
-              <ListItemButton
-                selected
-                sx={{
-                  borderRadius: 1.5,
-                  mb: 0.5,
-                  justifyContent: open ? 'initial' : 'center',
-                  '&.Mui-selected': { bgcolor: '#1e40af', '&:hover': { bgcolor: '#1d4ed8' } },
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
-                  <VisibilityIcon />
-                </ListItemIcon>
-                {open && <ListItemText primary="Preview" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
-              </ListItemButton>
-            </Tooltip>
-          </>
-        )}
-      </List>
+              <Tooltip title={open ? '' : 'Back to Editor'} placement="right">
+                <ListItemButton
+                  onClick={() => navigate(`/resume/${resumeId}`)}
+                  sx={{ borderRadius: 1.5, mb: 0.5, justifyContent: open ? 'initial' : 'center', '&:hover': { bgcolor: '#1e293b' } }}
+                >
+                  <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
+                    <ArrowBackIcon />
+                  </ListItemIcon>
+                  {open && <ListItemText primary="Back to Editor" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
+                </ListItemButton>
+              </Tooltip>
+
+              <Tooltip title={open ? '' : 'Preview'} placement="right">
+                <ListItemButton
+                  selected
+                  sx={{
+                    borderRadius: 1.5,
+                    mb: 0.5,
+                    justifyContent: open ? 'initial' : 'center',
+                    '&.Mui-selected': { bgcolor: '#1e40af', '&:hover': { bgcolor: '#1d4ed8' } },
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
+                    <VisibilityIcon />
+                  </ListItemIcon>
+                  {open && <ListItemText primary="Preview" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
+                </ListItemButton>
+              </Tooltip>
+            </>
+          )}
+        </List>
+      </Box>
+
+      {/* Bottom: Account + Logout */}
+      <Box sx={{ flexShrink: 0 }}>
+        <Divider sx={{ borderColor: '#1e293b' }} />
+        <List sx={{ px: 0.5, py: 1 }}>
+          {/* Account Settings */}
+          <Tooltip title={open ? '' : 'Account Settings'} placement="right">
+            <ListItemButton
+              onClick={() => navigate('/account')}
+              selected={isAccountPage}
+              sx={{ ...navItemSx, justifyContent: open ? 'initial' : 'center' }}
+            >
+              <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
+                <ManageAccountsIcon />
+              </ListItemIcon>
+              {open && (
+                <ListItemText
+                  primary="Account"
+                  secondary={user?.email}
+                  slotProps={{
+                    primary: { style: { color: '#f1f5f9', fontSize: '0.875rem' } },
+                    secondary: { style: { color: '#64748b', fontSize: '0.7rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+                  }}
+                />
+              )}
+            </ListItemButton>
+          </Tooltip>
+
+          {/* Logout */}
+          <Tooltip title={open ? '' : 'Sign Out'} placement="right">
+            <ListItemButton
+              onClick={logout}
+              sx={{
+                borderRadius: 1.5,
+                justifyContent: open ? 'initial' : 'center',
+                '&:hover': { bgcolor: '#450a0a' },
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#f87171', justifyContent: 'center' }}>
+                <LogoutIcon />
+              </ListItemIcon>
+              {open && <ListItemText primary="Sign Out" slotProps={{ primary: { style: { color: '#f87171', fontSize: '0.875rem' } } }} />}
+            </ListItemButton>
+          </Tooltip>
+        </List>
+      </Box>
     </Drawer>
   );
 };

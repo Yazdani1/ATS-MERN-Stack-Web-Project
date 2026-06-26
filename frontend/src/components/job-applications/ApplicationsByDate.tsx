@@ -15,7 +15,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import { DateTime } from 'luxon';
 import {
   JobApplication, JobApplicationStatus,
-  STATUS_CONFIG, STATUS_OPTIONS, JOB_CATEGORIES,
+  STATUS_CONFIG, STATUS_OPTIONS, JOB_CATEGORIES, getCategoryColor,
 } from '@/types/jobApplication';
 import { useUpdateJobApplication, useDeleteJobApplication } from '@/hooks/useJobApplications';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
@@ -161,7 +161,7 @@ const ApplicationsByDate: FC<ApplicationsByDateProps> = ({ applications, onDelet
                           <Chip
                             label={app.jobCategory}
                             size="small"
-                            sx={{ bgcolor: '#ede9fe', color: '#6d28d9', fontWeight: 600, fontSize: '0.7rem', height: 22, maxWidth: '100%' }}
+                            sx={{ bgcolor: getCategoryColor(app.jobCategory).bg, color: getCategoryColor(app.jobCategory).color, fontWeight: 600, fontSize: '0.7rem', height: 22, maxWidth: '100%' }}
                           />
                         ) : (
                           <Typography variant="caption" color="text.disabled">—</Typography>
