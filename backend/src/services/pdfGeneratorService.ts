@@ -199,6 +199,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
   .work-auth-header {
     text-align: ${align};
     font-size: 9.5pt;
+    font-weight: bold;
     color: #111;
     margin-bottom: 4px;
     margin-top: 2px;
