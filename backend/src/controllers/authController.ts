@@ -9,8 +9,8 @@ const JWT_SECRET = process.env.JWT_SECRET || 'ats-jwt-secret-change-in-productio
 
 const cookieOpts = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'strict' as const,
+  secure: true,
+  sameSite: 'none' as const,
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
@@ -34,7 +34,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const logout = (_req: Request, res: Response) => {
-  res.clearCookie('token', { httpOnly: true, sameSite: 'strict' as const });
+  res.clearCookie('token', { httpOnly: true, secure: true, sameSite: 'none' as const });
   res.json({ success: true, data: null });
 };
 
