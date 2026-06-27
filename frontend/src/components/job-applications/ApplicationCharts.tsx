@@ -30,13 +30,13 @@ const ApplicationCharts: FC<ApplicationChartsProps> = ({ applications }) => {
   const sortedDays = Object.keys(dailyMap).sort();
 
   const barData = sortedDays.map((d) => ({
-    date: DateTime.fromISO(d).toFormat('dd MMM'),
+    date: DateTime.fromISO(d).toFormat('dd MMM yyyy'),
     count: dailyMap[d],
   }));
 
   // Cumulative line data
   const lineData = sortedDays.map((d, i) => ({
-    date: DateTime.fromISO(d).toFormat('dd MMM'),
+    date: DateTime.fromISO(d).toFormat('dd MMM yyyy'),
     total: sortedDays.slice(0, i + 1).reduce((sum, k) => sum + dailyMap[k], 0),
   }));
 
