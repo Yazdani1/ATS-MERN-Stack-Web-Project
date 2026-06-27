@@ -42,7 +42,7 @@ const CertificatesEditor: FC<CertificatesEditorProps> = ({ data, onSave }) => {
 		<Card sx={{ mb: 2 }}>
 			<CardContent>
 				<Typography variant='h6' sx={{ fontWeight: 600, mb: 2 }}>
-					Certifications
+					Reference Letter
 				</Typography>
 
 				{certs.map((cert) => (
@@ -93,7 +93,7 @@ const CertificatesEditor: FC<CertificatesEditorProps> = ({ data, onSave }) => {
 						])
 					}
 				>
-					Add Certificate
+					Add Reference
 				</Button>
 				<Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
 					<Button
@@ -102,7 +102,7 @@ const CertificatesEditor: FC<CertificatesEditorProps> = ({ data, onSave }) => {
 						onClick={handleSave}
 						disabled={saving}
 					>
-						{saving ? 'Saving…' : 'Save Certificates'}
+						{saving ? 'Saving…' : 'Save References'}
 					</Button>
 				</Box>
 			</CardContent>

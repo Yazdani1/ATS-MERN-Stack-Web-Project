@@ -42,7 +42,7 @@ const SECTIONS: SectionItem[] = [
   { key: 'workExperience',  label: 'Work Experience',   Icon: WorkIcon },
   { key: 'technicalSkills', label: 'Technical Skills',  Icon: CodeIcon },
   { key: 'personalProjects',label: 'Projects',          Icon: FolderSpecialIcon },
-  { key: 'workCertificates',label: 'Certificates',      Icon: CardMembershipIcon },
+  { key: 'workCertificates',label: 'References',         Icon: CardMembershipIcon },
   { key: 'languages',       label: 'Languages',         Icon: TranslateIcon },
   { key: 'education',       label: 'Education',         Icon: SchoolIcon },
 ];

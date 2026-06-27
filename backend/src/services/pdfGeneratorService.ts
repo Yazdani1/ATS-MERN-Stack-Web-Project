@@ -124,7 +124,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
 
   // Certificates
   const certsHtml = workCertificates.map((c) => {
-    const urlDisplay = c.certificateUrl ? ` ${linkTag(c.certificateUrl, 'View certificate')}` : '';
+    const urlDisplay = c.certificateUrl ? ` ${linkTag(c.certificateUrl, 'View Reference Letter')}` : '';
     return `<div class="cert-row"><strong>${escapeHtml(c.company)}:</strong>${urlDisplay}</div>`;
   }).join('');
 
@@ -259,7 +259,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
 
   ${projectsHtml ? `${sectionHeader('PERSONAL PROJECTS')}${projectsHtml}` : ''}
 
-  ${certsHtml ? `${sectionHeader('CERTIFICATIONS')}${certsHtml}` : ''}
+  ${certsHtml ? `${sectionHeader('REFERENCES')}${certsHtml}` : ''}
 
   ${languages.length > 0 ? `${sectionHeader('LANGUAGES')}<p>${languages.map(escapeHtml).join(' | ')}</p>` : ''}
 
