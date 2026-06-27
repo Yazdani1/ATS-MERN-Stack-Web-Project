@@ -7,6 +7,6 @@ export function errorHandler(err: Error, _req: Request, res: Response, _next: Ne
     return;
   }
   console.error(err.stack);
-  const message = process.env.NODE_ENV === 'production' ? 'Internal Server Error' : err.message;
+  const message = err.message || 'Internal Server Error';
   res.status(500).json({ success: false, message });
 }
