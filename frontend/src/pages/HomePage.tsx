@@ -93,17 +93,23 @@ const HomePage = () => {
             <Card
               key={r._id}
               variant="outlined"
-              onClick={() => navigate(`/resume/${r._id}`)}
-              sx={{
-                borderRadius: 2, cursor: 'pointer',
-                transition: 'border-color 0.15s, box-shadow 0.15s',
-                '&:hover': { borderColor: 'primary.main', boxShadow: '0 0 0 1px #1a56db22' },
-              }}
+              sx={{ borderRadius: 2 }}
             >
               <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <InsertDriveFileIcon sx={{ color: 'primary.main', fontSize: 44, flexShrink: 0 }} />
                 <Box sx={{ flex: 1, overflow: 'hidden' }}>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }} noWrap title={r.originalFileName}>
+                  <Typography
+                    variant="h6"
+                    component="a"
+                    href={`/resume/${r._id}`}
+                    onClick={(e: React.MouseEvent) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate(`/resume/${r._id}`); }}
+                    noWrap
+                    title={r.originalFileName}
+                    sx={{
+                      fontWeight: 600, display: 'block', textDecoration: 'none', color: 'inherit',
+                      '&:hover': { color: 'primary.main', textDecoration: 'underline' },
+                    }}
+                  >
                     {r.originalFileName}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
@@ -113,11 +119,7 @@ const HomePage = () => {
                     })}
                   </Typography>
                 </Box>
-                <IconButton
-                  onClick={(e) => { e.stopPropagation(); openMenu(e, r._id); }}
-                  size="small"
-                  aria-label="CV actions"
-                >
+                <IconButton onClick={(e) => openMenu(e, r._id)} size="small" aria-label="CV actions">
                   <MoreVertIcon />
                 </IconButton>
               </CardContent>

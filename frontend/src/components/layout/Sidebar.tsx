@@ -110,12 +110,14 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
       >
         {open && (
           <Box
-            sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', flex: 1, overflow: 'hidden' }}
-            onClick={() => navigate('/')}
+            component="a"
+            href="/"
+            onClick={(e: React.MouseEvent) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate('/'); }}
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', flex: 1, overflow: 'hidden', textDecoration: 'none' }}
           >
             <DescriptionIcon sx={{ color: '#60a5fa', flexShrink: 0 }} />
             <Typography variant="body2" sx={{ fontWeight: 700, color: '#f1f5f9', lineHeight: 1.3, whiteSpace: 'nowrap' }}>
-              ATS Resume<br />Builder
+              ATS CV
             </Typography>
           </Box>
         )}
@@ -134,21 +136,23 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
           {/* Home */}
           <Tooltip title={open ? '' : 'Home'} placement="right">
             <ListItemButton
-              onClick={() => navigate('/')}
+              href="/"
+              onClick={(e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate('/'); }}
               selected={isHomePage}
               sx={{ ...navItemSx, justifyContent: open ? 'initial' : 'center' }}
             >
               <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
                 <HomeIcon />
               </ListItemIcon>
-              {open && <ListItemText primary="Home" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
+              {open && <ListItemText primary="CV Builder" slotProps={{ primary: { style: { color: '#f1f5f9' } } }} />}
             </ListItemButton>
           </Tooltip>
 
           {/* ATS Score Check */}
           <Tooltip title={open ? '' : 'ATS Score Check'} placement="right">
             <ListItemButton
-              onClick={() => navigate('/ats-check')}
+              href="/ats-check"
+              onClick={(e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate('/ats-check'); }}
               selected={isAtsPage}
               sx={{ ...navItemSx, justifyContent: open ? 'initial' : 'center' }}
             >
@@ -162,7 +166,8 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
           {/* Job Applications */}
           <Tooltip title={open ? '' : 'Job Applications'} placement="right">
             <ListItemButton
-              onClick={() => navigate('/job-applications')}
+              href="/job-applications"
+              onClick={(e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate('/job-applications'); }}
               selected={isJobAppsPage}
               sx={{ ...navItemSx, justifyContent: open ? 'initial' : 'center' }}
             >
@@ -251,7 +256,8 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
 
               <Tooltip title={open ? '' : 'Back to Editor'} placement="right">
                 <ListItemButton
-                  onClick={() => navigate(`/resume/${resumeId}`)}
+                  href={`/resume/${resumeId}`}
+                  onClick={(e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate(`/resume/${resumeId}`); }}
                   sx={{ borderRadius: 1.5, mb: 0.5, justifyContent: open ? 'initial' : 'center', '&:hover': { bgcolor: '#1e293b' } }}
                 >
                   <ListItemIcon sx={{ minWidth: 0, mr: open ? 2 : 0, color: '#93c5fd', justifyContent: 'center' }}>
@@ -289,7 +295,8 @@ const Sidebar: FC<SidebarProps> = ({ open, onToggle }) => {
           {/* Account Settings */}
           <Tooltip title={open ? '' : 'Account Settings'} placement="right">
             <ListItemButton
-              onClick={() => navigate('/account')}
+              href="/account"
+              onClick={(e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate('/account'); }}
               selected={isAccountPage}
               sx={{ ...navItemSx, justifyContent: open ? 'initial' : 'center' }}
             >
