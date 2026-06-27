@@ -64,16 +64,20 @@ export function generateAtsHtml(sections: ResumeSections): string {
 
   // Work experience
   const workExpHtml = workExperience.map((w) => {
+    // Right side of title row: date range + employment type
+    const dateParts: string[] = [];
+    if (w.startDate) {
+      const dateStr = w.endDate && w.endDate !== w.startDate
+        ? `${escapeHtml(w.startDate)} – ${escapeHtml(w.endDate)}`
+        : escapeHtml(w.startDate);
+      dateParts.push(dateStr);
+    }
+    if (w.employmentType) dateParts.push(escapeHtml(w.employmentType));
+
+    // Second line: company + location
     const metaParts: string[] = [];
     if (w.company) metaParts.push(`<strong>${escapeHtml(w.company)}</strong>`);
     if (w.location) metaParts.push(escapeHtml(w.location));
-    if (w.startDate) {
-      const dateStr = w.endDate && w.endDate !== w.startDate
-        ? `${escapeHtml(w.startDate)} - ${escapeHtml(w.endDate)}`
-        : escapeHtml(w.startDate);
-      metaParts.push(`<strong>${dateStr}</strong>`);
-    }
-    if (w.employmentType) metaParts.push(`<span class="nowrap"><strong>${escapeHtml(w.employmentType)}</strong></span>`);
 
     const bulletsHtml = w.bullets.filter(Boolean).length > 0
       ? `<ul>${w.bullets.filter(Boolean).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
@@ -81,7 +85,10 @@ export function generateAtsHtml(sections: ResumeSections): string {
 
     return `
       <div class="entry">
-        <div class="entry-title">${escapeHtml(w.jobTitle)}</div>
+        <div class="entry-header">
+          <div class="entry-title">${escapeHtml(w.jobTitle)}</div>
+          ${dateParts.length > 0 ? `<div class="entry-dates">${dateParts.join(' | ')}</div>` : ''}
+        </div>
         ${metaParts.length > 0 ? `<div class="entry-meta">${metaParts.join(' | ')}</div>` : ''}
         ${bulletsHtml}
         ${w.companyWebsite ? `<div class="website">${escapeHtml(w.companyWebsiteLabel?.trim() || 'Company website')}: ${linkTag(w.companyWebsite)}</div>` : ''}
@@ -187,7 +194,9 @@ export function generateAtsHtml(sections: ResumeSections): string {
     margin-bottom: 5px;
   }
   .entry { margin-bottom: 8px; }
+  .entry-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .entry-title { font-weight: bold; font-size: 10.5pt; }
+  .entry-dates { font-size: 9.5pt; font-weight: bold; white-space: nowrap; text-align: right; }
   .entry-meta { font-size: 9.5pt; color: #000; margin-bottom: 2px; }
   .nowrap { white-space: nowrap; }
   ul { padding-left: 22px; margin: 4px 0 2px 12px; list-style-type: disc; }
