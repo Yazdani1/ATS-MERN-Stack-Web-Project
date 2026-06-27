@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box, Container, Typography, Button, Dialog, DialogTitle, DialogContent,
   DialogActions, TextField, CircularProgress, Paper,
@@ -7,7 +7,8 @@ import DownloadIcon from '@mui/icons-material/Download';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useResume } from '@/hooks/useResume';
-import { downloadResumePdf, getPreviewUrl } from '@/api/resumeApi';
+import { downloadResumePdf } from '@/api/resumeApi';
+import client from '@/api/client';
 import PageWrapper from '@/components/layout/PageWrapper';
 import SnackbarAlert from '@/components/shared/SnackbarAlert';
 
@@ -16,10 +17,29 @@ const PreviewPage = () => {
   const navigate = useNavigate();
   const { data: resume, isLoading } = useResume(id!);
 
+  const [pdfUrl, setPdfUrl] = useState<string>('');
+  const [pdfLoading, setPdfLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [fileName, setFileName] = useState('');
   const [downloading, setDownloading] = useState(false);
   const [snack, setSnack] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' });
+
+  useEffect(() => {
+    if (!id) return;
+    let objectUrl = '';
+    setPdfLoading(true);
+    client.get(`/resume/${id}/preview`, { responseType: 'blob' })
+      .then((res) => {
+        objectUrl = URL.createObjectURL(res.data);
+        setPdfUrl(objectUrl);
+      })
+      .catch(() => {
+        setSnack({ open: true, message: 'Failed to load PDF preview.', severity: 'error' });
+      })
+      .finally(() => setPdfLoading(false));
+
+    return () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [id]);
 
   const handleDownload = async () => {
     setDownloading(true);
@@ -42,8 +62,6 @@ const PreviewPage = () => {
     }
   };
 
-  const previewUrl = id ? getPreviewUrl(id) : '';
-
   return (
     <PageWrapper>
       <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -62,14 +80,14 @@ const PreviewPage = () => {
           </Button>
         </Box>
 
-        {isLoading ? (
+        {isLoading || pdfLoading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
             <CircularProgress />
           </Box>
         ) : (
           <Paper elevation={2} sx={{ borderRadius: 2, overflow: 'hidden', height: 'calc(100vh - 200px)', minHeight: 600 }}>
             <iframe
-              src={previewUrl}
+              src={pdfUrl}
               title="Resume Preview"
               style={{ width: '100%', height: '100%', border: 'none' }}
             />
