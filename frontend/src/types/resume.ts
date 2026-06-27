@@ -7,6 +7,7 @@ export interface PersonalInfo {
   github: string;
   linkedin: string;
   workAuthorization: string;
+  photoUrl?: string;
 }
 
 export interface WorkExperienceEntry {

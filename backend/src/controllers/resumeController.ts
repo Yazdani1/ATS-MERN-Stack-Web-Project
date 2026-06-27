@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import Resume from '../models/Resume.model';
-import { uploadPdfToCloudinary } from '../services/cloudinaryService';
+import { uploadPdfToCloudinary, uploadImageToCloudinary } from '../services/cloudinaryService';
 import { extractResumeFromPdf } from '../services/pdfParserService';
 import { generateAtsHtml } from '../services/pdfGeneratorService';
 import { analyzeAtsScore } from '../services/atsAnalyzerService';
@@ -58,6 +58,16 @@ export const updateSection = asyncHandler(async (req: Request, res: Response, ne
   if (!resume) return next(new AppError('Resume not found', 404));
 
   res.json({ success: true, section: sectionName, data: (resume.sections as any)[sectionName] });
+});
+
+export const uploadPhoto = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  if (!req.file) return next(new AppError('No image uploaded', 400));
+  const resume = await Resume.findById(req.params.id);
+  if (!resume) return next(new AppError('Resume not found', 404));
+  const photoUrl = await uploadImageToCloudinary(req.file.buffer, req.file.originalname);
+  resume.sections.personalInfo.photoUrl = photoUrl;
+  await resume.save();
+  res.json({ success: true, data: { photoUrl } });
 });
 
 export const deleteResume = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {

@@ -66,7 +66,7 @@ const ResumeEditorPage = () => {
           </Button>
         </Box>
 
-        <Box id="section-personalInfo"><PersonalInfoEditor data={sections.personalInfo} onSave={(d) => handleSave('personalInfo', d)} /></Box>
+        <Box id="section-personalInfo"><PersonalInfoEditor resumeId={id!} data={sections.personalInfo} onSave={(d) => handleSave('personalInfo', d)} /></Box>
         <Box id="section-profile"><ProfileEditor data={sections.profile} onSave={(d) => handleSave('profile', d)} /></Box>
         <Box id="section-workExperience"><WorkExperienceEditor data={sections.workExperience} onSave={(d) => handleSave('workExperience', d)} /></Box>
         <Box id="section-technicalSkills"><TechnicalSkillsEditor data={sections.technicalSkills} onSave={(d) => handleSave('technicalSkills', d)} /></Box>

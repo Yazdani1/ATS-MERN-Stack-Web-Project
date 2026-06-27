@@ -145,6 +145,21 @@ export function generateAtsHtml(sections: ResumeSections): string {
   }).join('');
 
   const profileHtml = profileToHtml(profile.content);
+  const hasPhoto = !!(personalInfo.photoUrl?.trim());
+  const align = hasPhoto ? 'left' : 'center';
+
+  const addressRow = personalInfo.address ? escapeHtml(personalInfo.address.split('|')[0].trim()) : '';
+  const contactRow = [
+    personalInfo.email ? `<a href="mailto:${escapeHtml(personalInfo.email)}">${escapeHtml(personalInfo.email)}</a>` : '',
+    personalInfo.phone ? escapeHtml(personalInfo.phone) : '',
+  ].filter(Boolean).join(' | ');
+
+  const socialRow = (personalInfo.github?.match(/github/i) || personalInfo.linkedin?.match(/linkedin/i))
+    ? [
+        personalInfo.github?.match(/github/i) ? linkTag(personalInfo.github, 'Visit My GitHub Profile') : '',
+        personalInfo.linkedin?.match(/linkedin/i) ? linkTag(personalInfo.linkedin, 'Visit My LinkedIn Profile') : '',
+      ].filter(Boolean).join(' | ')
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -159,29 +174,33 @@ export function generateAtsHtml(sections: ResumeSections): string {
     color: #000;
     background: #fff;
   }
+  .cv-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16pt; margin-bottom: 12pt; }
+  .header-text { flex: 1; }
+  .header-photo { flex-shrink: 0; }
+  .profile-photo { width: 95pt; height: 118pt; object-fit: cover; border-radius: 4pt; display: block; border: 1pt solid #bbb; }
   .name {
     font-size: 22pt;
     font-weight: bold;
-    text-align: center;
+    text-align: ${align};
     margin-bottom: 1px;
   }
   .job-title-header {
     font-size: 12pt;
     font-weight: bold;
-    text-align: center;
+    text-align: ${align};
     margin-bottom: 5px;
   }
   .contact-row {
-    text-align: center;
+    text-align: ${align};
     font-size: 9.5pt;
     margin-bottom: 2px;
     color: #111;
   }
   .work-auth-header {
-    text-align: center;
+    text-align: ${align};
     font-size: 9.5pt;
     color: #111;
-    margin-bottom: 12px;
+    margin-bottom: 4px;
     margin-top: 2px;
   }
   .section-header {
@@ -210,15 +229,17 @@ export function generateAtsHtml(sections: ResumeSections): string {
 </head>
 <body>
 
-  <div class="name">${escapeHtml(personalInfo.fullName)}</div>
-  <div class="job-title-header">${escapeHtml(personalInfo.jobTitle)}</div>
-  <div class="contact-row">${[
-      personalInfo.address ? escapeHtml(personalInfo.address.split('|')[0].trim()) : '',
-      personalInfo.email ? `<a href="mailto:${escapeHtml(personalInfo.email)}">${escapeHtml(personalInfo.email)}</a>` : '',
-      personalInfo.phone ? escapeHtml(personalInfo.phone) : '',
-    ].filter(Boolean).join(' | ')}</div>
-  ${(personalInfo.github?.match(/github/i) || personalInfo.linkedin?.match(/linkedin/i)) ? `<div class="contact-row">${[personalInfo.github?.match(/github/i) ? linkTag(personalInfo.github) : '', personalInfo.linkedin?.match(/linkedin/i) ? linkTag(personalInfo.linkedin) : ''].filter(Boolean).join(' | ')}</div>` : ''}
-  ${personalInfo.workAuthorization ? `<div class="work-auth-header">${escapeHtml(personalInfo.workAuthorization)}</div>` : ''}
+  <div class="cv-header">
+    <div class="header-text">
+      <div class="name">${escapeHtml(personalInfo.fullName)}</div>
+      <div class="job-title-header">${escapeHtml(personalInfo.jobTitle)}</div>
+      ${addressRow ? `<div class="contact-row">${addressRow}</div>` : ''}
+      ${contactRow ? `<div class="contact-row">${contactRow}</div>` : ''}
+      ${socialRow ? `<div class="contact-row">${socialRow}</div>` : ''}
+      ${personalInfo.workAuthorization ? `<div class="work-auth-header">${escapeHtml(personalInfo.workAuthorization)}</div>` : ''}
+    </div>
+    ${hasPhoto ? `<div class="header-photo"><img src="${escapeHtml(personalInfo.photoUrl!)}" class="profile-photo" alt="" /></div>` : ''}
+  </div>
 
   ${profileHtml ? `${sectionHeader('PROFILE')}${profileHtml}` : ''}
 

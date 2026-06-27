@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { upload } from '../middleware/multerConfig';
+import { upload, uploadImage } from '../middleware/multerConfig';
 import {
   uploadResume,
   getAllResumes,
@@ -9,11 +9,13 @@ import {
   downloadResumePdf,
   previewResumePdf,
   checkAtsScore,
+  uploadPhoto,
 } from '../controllers/resumeController';
 
 const router = Router();
 
 router.post('/upload', upload.single('cv'), uploadResume);
+router.post('/:id/photo', uploadImage.single('photo'), uploadPhoto);
 router.post('/ats-check', checkAtsScore);
 router.get('/', getAllResumes);
 router.get('/:id', getResumeById);

@@ -18,6 +18,7 @@ const PersonalInfoSchema = new Schema({
   github: { type: String, default: '' },
   linkedin: { type: String, default: '' },
   workAuthorization: { type: String, default: '' },
+  photoUrl: { type: String, default: '' },
 }, { _id: false });
 
 const WorkExperienceSchema = new Schema({

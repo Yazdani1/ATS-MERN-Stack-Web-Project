@@ -51,3 +51,14 @@ export async function checkAtsScore(jobDescription: string): Promise<AtsAnalysis
   const { data } = await client.post<ApiResponse<AtsAnalysis>>('/resume/ats-check', { jobDescription });
   return data.data;
 }
+
+export async function uploadResumePhoto(resumeId: string, file: File): Promise<string> {
+  const form = new FormData();
+  form.append('photo', file);
+  const { data } = await client.post<ApiResponse<{ photoUrl: string }>>(
+    `/resume/${resumeId}/photo`,
+    form,
+    { headers: { 'Content-Type': 'multipart/form-data' } }
+  );
+  return data.data.photoUrl;
+}
