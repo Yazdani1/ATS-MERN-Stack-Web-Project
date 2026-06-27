@@ -8,6 +8,7 @@ import { SectionName } from '../types/resume.types';
 import { AppError } from '../utils/AppError';
 import { asyncHandler } from '../utils/asyncHandler';
 import puppeteer from 'puppeteer';
+import { PDFDocument } from 'pdf-lib';
 
 const VALID_SECTIONS: SectionName[] = [
   'personalInfo', 'profile', 'workExperience', 'technicalSkills',
@@ -82,7 +83,13 @@ async function htmlToPdfBuffer(html: string): Promise<Buffer> {
   await page.setContent(html, { waitUntil: 'load' });
   const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true, margin: { top: '0.65in', right: '0.75in', bottom: '0.65in', left: '0.75in' } });
   await browser.close();
-  return Buffer.from(pdfBuffer);
+
+  // Overwrite HeadlessChrome/Skia creator metadata so enterprise ATS systems don't flag it
+  const pdfDoc = await PDFDocument.load(pdfBuffer);
+  pdfDoc.setCreator('ATS Resume Builder');
+  pdfDoc.setProducer('ATS Resume Builder');
+  pdfDoc.setModificationDate(new Date());
+  return Buffer.from(await pdfDoc.save());
 }
 
 export const downloadResumePdf = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {

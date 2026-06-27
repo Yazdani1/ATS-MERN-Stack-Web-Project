@@ -165,6 +165,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<title>${escapeHtml(personalInfo.fullName)} — CV</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -202,7 +203,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
     font-weight: bold;
     color: #111;
     margin-bottom: 4px;
-    margin-top: 2px;
+    margin-top: 7pt;
   }
   .section-header {
     font-size: 10.5pt;
