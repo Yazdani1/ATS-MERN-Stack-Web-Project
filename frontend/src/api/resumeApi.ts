@@ -44,7 +44,8 @@ export async function downloadResumePdf(id: string, fileName: string): Promise<B
 }
 
 export function getPreviewUrl(id: string): string {
-  return `/api/resume/${id}/preview`;
+  const base = (import.meta.env.VITE_API_URL as string) ?? '/api';
+  return `${base}/resume/${id}/preview`;
 }
 
 export async function checkAtsScore(jobDescription: string): Promise<AtsAnalysis> {
