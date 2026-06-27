@@ -13,10 +13,11 @@ function ensureHttp(url: string): string {
   return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }
 
-function linkTag(url: string, label?: string): string {
+function linkTag(url: string, label?: string, newTab = false): string {
   const href = escapeHtml(ensureHttp(url));
   const text = escapeHtml(label ?? url);
-  return `<a href="${href}">${text}</a>`;
+  const target = newTab ? ' target="_blank" rel="noopener noreferrer"' : '';
+  return `<a href="${href}"${target}>${text}</a>`;
 }
 
 function profileToHtml(html: string): string {
@@ -150,16 +151,13 @@ export function generateAtsHtml(sections: ResumeSections): string {
 
   const addressRow = personalInfo.address ? escapeHtml(personalInfo.address.split('|')[0].trim()) : '';
   const contactRow = [
-    personalInfo.email ? `<a href="mailto:${escapeHtml(personalInfo.email)}">${escapeHtml(personalInfo.email)}</a>` : '',
+    personalInfo.email ? escapeHtml(personalInfo.email) : '',
     personalInfo.phone ? escapeHtml(personalInfo.phone) : '',
+    personalInfo.github?.match(/github/i) ? linkTag(personalInfo.github, 'GitHub', true) : '',
+    personalInfo.linkedin?.match(/linkedin/i) ? linkTag(personalInfo.linkedin, 'LinkedIn', true) : '',
   ].filter(Boolean).join(' | ');
 
-  const socialRow = (personalInfo.github?.match(/github/i) || personalInfo.linkedin?.match(/linkedin/i))
-    ? [
-        personalInfo.github?.match(/github/i) ? linkTag(personalInfo.github, 'Visit My GitHub Profile') : '',
-        personalInfo.linkedin?.match(/linkedin/i) ? linkTag(personalInfo.linkedin, 'Visit My LinkedIn Profile') : '',
-      ].filter(Boolean).join(' | ')
-    : '';
+  const socialRow = '';
 
   return `<!DOCTYPE html>
 <html lang="en">
