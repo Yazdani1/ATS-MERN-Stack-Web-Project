@@ -65,15 +65,17 @@ export function generateAtsHtml(sections: ResumeSections): string {
 
   // Work experience
   const workExpHtml = workExperience.map((w) => {
-    // Right side of title row: date range + employment type
-    const dateParts: string[] = [];
-    if (w.startDate) {
-      const dateStr = w.endDate && w.endDate !== w.startDate
-        ? `${escapeHtml(w.startDate)} – ${escapeHtml(w.endDate)}`
-        : escapeHtml(w.startDate);
-      dateParts.push(dateStr);
-    }
-    if (w.employmentType) dateParts.push(escapeHtml(w.employmentType));
+    // Right side of title row: date range only
+    const dateStr = w.startDate
+      ? (w.endDate && w.endDate !== w.startDate
+          ? `${escapeHtml(w.startDate)} – ${escapeHtml(w.endDate)}`
+          : escapeHtml(w.startDate))
+      : '';
+
+    // Left side: job title + employment type inline
+    const titleHtml = w.employmentType
+      ? `${escapeHtml(w.jobTitle)} <span class="emp-type">| ${escapeHtml(w.employmentType)}</span>`
+      : escapeHtml(w.jobTitle);
 
     // Second line: company + location
     const metaParts: string[] = [];
@@ -87,8 +89,8 @@ export function generateAtsHtml(sections: ResumeSections): string {
     return `
       <div class="entry">
         <div class="entry-header">
-          <div class="entry-title">${escapeHtml(w.jobTitle)}</div>
-          ${dateParts.length > 0 ? `<div class="entry-dates">${dateParts.join(' | ')}</div>` : ''}
+          <div class="entry-title">${titleHtml}</div>
+          ${dateStr ? `<div class="entry-dates">${dateStr}</div>` : ''}
         </div>
         ${metaParts.length > 0 ? `<div class="entry-meta">${metaParts.join(' | ')}</div>` : ''}
         ${bulletsHtml}
@@ -213,8 +215,9 @@ export function generateAtsHtml(sections: ResumeSections): string {
   .entry { margin-bottom: 8px; }
   .entry-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .entry-title { font-weight: bold; font-size: 10.5pt; }
+  .emp-type { font-size: 9.5pt; font-weight: bold; color: #000; }
   .entry-dates { font-size: 9.5pt; font-weight: bold; white-space: nowrap; text-align: right; }
-  .entry-meta { font-size: 9.5pt; color: #000; margin-bottom: 2px; }
+  .entry-meta { font-size: 9.5pt; color: #000; margin-bottom: 2px; padding-left: 10pt; }
   .nowrap { white-space: nowrap; }
   ul { padding-left: 22px; margin: 4px 0 2px 12px; list-style-type: disc; }
   li { margin-bottom: 3px; font-size: 10pt; line-height: 1.5; padding-left: 2px; }
@@ -247,9 +250,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
 
   ${projectsHtml ? `${sectionHeader('PERSONAL PROJECTS')}${projectsHtml}` : ''}
 
-  ${certsHtml ? `${sectionHeader('WORK EXPERIENCE CERTIFICATES')}${certsHtml}` : ''}
-
-  ${personalInfo.workAuthorization ? `${sectionHeader('WORK AUTHORISATION')}<p>${escapeHtml(personalInfo.workAuthorization)}</p>` : ''}
+  ${certsHtml ? `${sectionHeader('CERTIFICATIONS')}${certsHtml}` : ''}
 
   ${languages.length > 0 ? `${sectionHeader('LANGUAGES')}<p>${languages.map(escapeHtml).join(' | ')}</p>` : ''}
 

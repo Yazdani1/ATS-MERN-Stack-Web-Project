@@ -42,7 +42,7 @@ const CertificatesEditor: FC<CertificatesEditorProps> = ({ data, onSave }) => {
 		<Card sx={{ mb: 2 }}>
 			<CardContent>
 				<Typography variant='h6' sx={{ fontWeight: 600, mb: 2 }}>
-					Work Experience Certificates
+					Certifications
 				</Typography>
 
 				{certs.map((cert) => (
