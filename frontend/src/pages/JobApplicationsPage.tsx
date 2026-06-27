@@ -8,10 +8,9 @@ import AddIcon from '@mui/icons-material/Add';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import TableChartIcon from '@mui/icons-material/TableChart';
-import GridOnIcon from '@mui/icons-material/GridOn';
 import ArticleIcon from '@mui/icons-material/Article';
 import { DateTime } from 'luxon';
-import * as XLSX from 'xlsx';
+import XLSX from 'xlsx-js-style';
 import { useJobApplications } from '@/hooks/useJobApplications';
 import { JobApplication, STATUS_CONFIG } from '@/types/jobApplication';
 import { FilterState } from '@/components/job-applications/ApplicationFilters';
@@ -27,20 +26,20 @@ function buildRows(apps: JobApplication[]) {
   return apps.map((app) => ({
     'Company Name': app.companyName,
     'Job Category': app.jobCategory ?? '',
+    'Job Application Link': app.jobLink ?? '',
     'Status': STATUS_CONFIG[app.status].label,
-    'Job Link': app.jobLink ?? '',
-    'Applied Date': DateTime.fromISO(app.appliedAt).toFormat('dd/MM/yyyy'),
-    'Added On': DateTime.fromISO(app.createdAt).toFormat('dd/MM/yyyy HH:mm'),
+    'Application Date': DateTime.fromISO(app.createdAt).toFormat('d MMMM yyyy .hh.mma'),
   }));
 }
 
+const EXPORT_HEADERS = ['Company Name', 'Job Category', 'Job Application Link', 'Status', 'Application Date'] as const;
+
 function exportCSV(apps: JobApplication[], filename: string) {
-  const headers = ['Company Name', 'Job Category', 'Status', 'Job Link', 'Applied Date', 'Added On'];
   const rows = buildRows(apps).map((r) =>
-    headers.map((h) => `"${String(r[h as keyof typeof r] ?? '').replace(/"/g, '""')}"`).join(',')
+    EXPORT_HEADERS.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',')
   );
-  const csv = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const csv = [EXPORT_HEADERS.map((h) => `"${h}"`).join(','), ...rows].join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = filename;
@@ -49,8 +48,40 @@ function exportCSV(apps: JobApplication[], filename: string) {
 }
 
 function exportExcel(apps: JobApplication[]) {
-  const ws = XLSX.utils.json_to_sheet(buildRows(apps));
-  ws['!cols'] = [{ wch: 28 }, { wch: 22 }, { wch: 20 }, { wch: 45 }, { wch: 14 }, { wch: 18 }];
+  const exportDate = DateTime.local().toFormat('d MMMM yyyy .hh.mma');
+  const lastCol = String.fromCharCode(64 + EXPORT_HEADERS.length); // 'E'
+  const headerSheetRow = 5; // 1-based: rows 1-3 title, row 4 blank, row 5 = column headers
+
+  const aoa: (string | number)[][] = [
+    ['JOB APPLICATIONS TRACKER'],
+    [`Exported: ${exportDate}`],
+    [`Total applications: ${apps.length}`],
+    [],
+    [...EXPORT_HEADERS],
+    ...buildRows(apps).map((r) => EXPORT_HEADERS.map((h) => r[h])),
+  ];
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+  // Style the title cell
+  const titleCell = ws['A1'];
+  if (titleCell) titleCell.s = { font: { bold: true, sz: 14, color: { rgb: '1B3A6B' } } };
+
+  // Style each header cell — navy background, white bold text
+  EXPORT_HEADERS.forEach((_, colIdx) => {
+    const ref = XLSX.utils.encode_cell({ r: headerSheetRow - 1, c: colIdx }); // 0-based row index
+    if (ws[ref]) {
+      ws[ref].s = {
+        fill: { patternType: 'solid', fgColor: { rgb: '1B3A6B' } },
+        font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 11 },
+        alignment: { horizontal: 'center', vertical: 'center' },
+      };
+    }
+  });
+
+  ws['!cols'] = [{ wch: 30 }, { wch: 24 }, { wch: 48 }, { wch: 22 }, { wch: 16 }];
+  ws['!autofilter'] = { ref: `A${headerSheetRow}:${lastCol}${headerSheetRow}` };
+
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Job Applications');
   XLSX.writeFile(wb, `job-applications-${DateTime.local().toFormat('yyyy-MM-dd')}.xlsx`);
@@ -174,17 +205,13 @@ const JobApplicationsPage = () => {
 
       {/* Export menu */}
       <Menu anchorEl={exportAnchor} open={!!exportAnchor} onClose={() => setExportAnchor(null)}>
-        <MenuItem onClick={() => { setExportAnchor(null); exportCSV(filtered, `${filename}.csv`); showSnack('CSV downloaded.'); }}>
-          <ListItemIcon><ArticleIcon fontSize="small" /></ListItemIcon>
-          <ListItemText primary="Export as CSV" secondary="Compatible with Google Sheets" />
-        </MenuItem>
         <MenuItem onClick={() => { setExportAnchor(null); exportExcel(filtered); showSnack('Excel file downloaded.'); }}>
           <ListItemIcon><TableChartIcon fontSize="small" /></ListItemIcon>
-          <ListItemText primary="Export as Excel (.xlsx)" />
+          <ListItemText primary="Export as Excel (.xlsx)" secondary="Opens in Excel or Google Sheets with full formatting" />
         </MenuItem>
-        <MenuItem onClick={() => { setExportAnchor(null); exportCSV(filtered, `${filename}-google-sheets.csv`); showSnack('CSV downloaded. Open in Google Sheets via File → Import.'); }}>
-          <ListItemIcon><GridOnIcon fontSize="small" /></ListItemIcon>
-          <ListItemText primary="Export for Google Sheets" secondary="Download CSV then import in Sheets" />
+        <MenuItem onClick={() => { setExportAnchor(null); exportCSV(filtered, `${filename}.csv`); showSnack('CSV downloaded.'); }}>
+          <ListItemIcon><ArticleIcon fontSize="small" /></ListItemIcon>
+          <ListItemText primary="Export as CSV" secondary="Plain data — use File → Import in Google Sheets" />
         </MenuItem>
       </Menu>
 
