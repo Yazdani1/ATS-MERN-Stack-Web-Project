@@ -191,6 +191,13 @@ export function generateAtsHtml(sections: ResumeSections): string {
     text-align: ${align};
     margin-bottom: 5px;
   }
+  .address-row {
+    text-align: ${align};
+    font-size: 9.5pt;
+    margin-bottom: 2px;
+    margin-top: 7pt;
+    color: #111;
+  }
   .contact-row {
     text-align: ${align};
     font-size: 9.5pt;
@@ -236,7 +243,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
     <div class="header-text">
       <div class="name">${escapeHtml(personalInfo.fullName)}</div>
       <div class="job-title-header">${escapeHtml(personalInfo.jobTitle)}</div>
-      ${addressRow ? `<div class="contact-row">${addressRow}</div>` : ''}
+      ${addressRow ? `<div class="address-row">${addressRow}</div>` : ''}
       ${contactRow ? `<div class="contact-row">${contactRow}</div>` : ''}
       ${socialRow ? `<div class="contact-row">${socialRow}</div>` : ''}
       ${personalInfo.workAuthorization ? `<div class="work-auth-header">${escapeHtml(personalInfo.workAuthorization)}</div>` : ''}
