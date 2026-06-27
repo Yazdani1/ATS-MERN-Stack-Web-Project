@@ -222,10 +222,10 @@ export function generateAtsHtml(sections: ResumeSections): string {
     margin-bottom: 5px;
   }
   .entry { margin-bottom: 8px; }
-  .entry-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .entry-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-right: 6pt; }
   .entry-title { font-weight: bold; font-size: 10.5pt; }
   .emp-type { font-size: 9.5pt; font-weight: bold; color: #000; }
-  .entry-dates { font-size: 9.5pt; font-weight: bold; white-space: nowrap; text-align: right; }
+  .entry-dates { font-size: 9.5pt; font-weight: bold; white-space: nowrap; text-align: right; flex-shrink: 0; }
   .entry-meta { font-size: 9.5pt; color: #000; margin-bottom: 2px; padding-left: 10pt; }
   .nowrap { white-space: nowrap; }
   ul { padding-left: 22px; margin: 4px 0 2px 12px; list-style-type: disc; }
