@@ -1,116 +1,116 @@
-import { FC, useState } from 'react';
+import { FC, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
-  Box, Button, TextField, MenuItem, Grid, Collapse, Paper, Typography, CircularProgress,
+  Box, TextField, MenuItem, Grid, Typography, CircularProgress, Alert,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import { STATUS_OPTIONS, JOB_CATEGORIES, JobApplicationStatus } from '@/types/jobApplication';
+import { JOB_CATEGORIES, JobApplicationStatus } from '@/types/jobApplication';
 import { useCreateJobApplication } from '@/hooks/useJobApplications';
 
 interface AddApplicationFormProps {
-  open: boolean;
-  onClose: () => void;
+  onSavingChange: (saving: boolean) => void;
   onAdded: () => void;
 }
 
-const AddApplicationForm: FC<AddApplicationFormProps> = ({ open, onClose, onAdded }) => {
+const AddApplicationForm: FC<AddApplicationFormProps> = ({ onSavingChange, onAdded }) => {
   const [companyName, setCompanyName] = useState('');
   const [jobCategory, setJobCategory] = useState('');
   const [jobLink, setJobLink] = useState('');
-  const [status, setStatus] = useState<JobApplicationStatus>('applied');
-  const [error, setError] = useState('');
+  const [saveError, setSaveError] = useState(false);
 
   const mutation = useCreateJobApplication();
 
-  const handleSubmit = async () => {
-    if (!companyName.trim()) { setError('companyName'); return; }
-    if (!jobCategory) { setError('jobCategory'); return; }
-    if (!jobLink.trim()) { setError('jobLink'); return; }
-    setError('');
-    try {
-      await mutation.mutateAsync({ companyName: companyName.trim(), jobCategory, jobLink: jobLink.trim(), status });
-      setCompanyName('');
-      setJobCategory('');
-      setJobLink('');
-      setStatus('applied');
-      onAdded();
-    } catch {
-      setError('Failed to add application. Please try again.');
-    }
-  };
+  const latestSavingChange = useRef(onSavingChange);
+  const latestOnAdded = useRef(onAdded);
+  useLayoutEffect(() => {
+    latestSavingChange.current = onSavingChange;
+    latestOnAdded.current = onAdded;
+  });
+
+  const isComplete = companyName.trim() !== '' && jobCategory !== '' && jobLink.trim() !== '';
+
+  useEffect(() => {
+    if (!isComplete) return;
+    const timer = setTimeout(async () => {
+      latestSavingChange.current(true);
+      try {
+        await mutation.mutateAsync({
+          companyName: companyName.trim(),
+          jobCategory,
+          jobLink: jobLink.trim(),
+          status: 'applied' as JobApplicationStatus,
+        });
+        setCompanyName('');
+        setJobCategory('');
+        setJobLink('');
+        latestOnAdded.current();
+      } catch {
+        setSaveError(true);
+      } finally {
+        latestSavingChange.current(false);
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyName, jobCategory, jobLink]);
 
   return (
-    <Collapse in={open} unmountOnExit>
-      <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, mb: 2 }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2.5 }}>New Job Application</Typography>
+    <Box>
+      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.7rem', letterSpacing: '0.08em' }}>
+        New Application
+        {isComplete && (
+          <Box component="span" sx={{ ml: 1, display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'success.main' }}>
+            <CircularProgress size={10} thickness={5} color="inherit" />
+            <Typography component="span" sx={{ fontSize: '0.7rem', fontWeight: 500 }}>auto-saving…</Typography>
+          </Box>
+        )}
+      </Typography>
 
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              fullWidth
-              label="Company Name *"
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-              error={error === 'companyName'}
-              helperText={error === 'companyName' ? 'Company name is required.' : ''}
-              onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-              autoFocus={open}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              fullWidth
-              label="Job Application Link *"
-              placeholder="https://..."
-              value={jobLink}
-              onChange={(e) => setJobLink(e.target.value)}
-              error={error === 'jobLink'}
-              helperText={error === 'jobLink' ? 'Job application link is required.' : ''}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              select
-              fullWidth
-              label="Job Category *"
-              value={jobCategory}
-              onChange={(e) => setJobCategory(e.target.value)}
-              error={error === 'jobCategory'}
-              helperText={error === 'jobCategory' ? 'Job category is required.' : ''}
-            >
-              <MenuItem value=""><em>— Select category —</em></MenuItem>
-              {JOB_CATEGORIES.map((c) => (
-                <MenuItem key={c} value={c}>{c}</MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              select
-              fullWidth
-              label="Status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value as JobApplicationStatus)}
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
-              ))}
-            </TextField>
-          </Grid>
+      {saveError && (
+        <Alert severity="error" sx={{ mb: 1.5, py: 0.5 }} onClose={() => setSaveError(false)}>
+          Failed to save. Please check your connection and try again.
+        </Alert>
+      )}
+
+      <Grid container spacing={1.5}>
+        <Grid size={{ xs: 12 }}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Company Name *"
+            value={companyName}
+            onChange={(e) => { setCompanyName(e.target.value); setSaveError(false); }}
+          />
         </Grid>
-
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 2.5 }}>
-          <Button variant="outlined" color="inherit" onClick={onClose}>Cancel</Button>
-          <Button
-            variant="contained"
-            onClick={handleSubmit}
-            disabled={mutation.isPending}
-            startIcon={mutation.isPending ? <CircularProgress size={16} color="inherit" /> : <AddIcon />}
+        <Grid size={{ xs: 12 }}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Job Application Link *"
+            placeholder="https://..."
+            value={jobLink}
+            onChange={(e) => { setJobLink(e.target.value); setSaveError(false); }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12 }}>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Job Category *"
+            value={jobCategory}
+            onChange={(e) => { setJobCategory(e.target.value); setSaveError(false); }}
           >
-            {mutation.isPending ? 'Saving…' : 'Save'}
-          </Button>
-        </Box>
-      </Paper>
-    </Collapse>
+            <MenuItem value=""><em>— Select category —</em></MenuItem>
+            {JOB_CATEGORIES.map((c) => (
+              <MenuItem key={c} value={c}>{c}</MenuItem>
+            ))}
+          </TextField>
+        </Grid>
+      </Grid>
+
+      <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1 }}>
+        {isComplete ? 'Saving in 1.5 s…' : 'Fill all 3 fields to auto-save'}
+      </Typography>
+    </Box>
   );
 };
 

@@ -1,14 +1,13 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import {
   Box, Container, Typography, Button, Menu, MenuItem, ListItemIcon,
-  ListItemText, CircularProgress, Alert,
+  ListItemText, CircularProgress, Alert, Grid, Paper,
 } from '@mui/material';
 import WorkIcon from '@mui/icons-material/Work';
-import AddIcon from '@mui/icons-material/Add';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import FilterListIcon from '@mui/icons-material/FilterList';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import ArticleIcon from '@mui/icons-material/Article';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { DateTime } from 'luxon';
 import XLSX from 'xlsx-js-style';
 import { useJobApplications } from '@/hooks/useJobApplications';
@@ -49,8 +48,8 @@ function exportCSV(apps: JobApplication[], filename: string) {
 
 function exportExcel(apps: JobApplication[]) {
   const exportDate = DateTime.local().toFormat('d MMMM yyyy .hh.mma');
-  const lastCol = String.fromCharCode(64 + EXPORT_HEADERS.length); // 'E'
-  const headerSheetRow = 5; // 1-based: rows 1-3 title, row 4 blank, row 5 = column headers
+  const lastCol = String.fromCharCode(64 + EXPORT_HEADERS.length);
+  const headerSheetRow = 5;
 
   const aoa: (string | number)[][] = [
     ['JOB APPLICATIONS TRACKER'],
@@ -63,13 +62,11 @@ function exportExcel(apps: JobApplication[]) {
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-  // Style the title cell
   const titleCell = ws['A1'];
   if (titleCell) titleCell.s = { font: { bold: true, sz: 14, color: { rgb: '1B3A6B' } } };
 
-  // Style each header cell — navy background, white bold text
   EXPORT_HEADERS.forEach((_, colIdx) => {
-    const ref = XLSX.utils.encode_cell({ r: headerSheetRow - 1, c: colIdx }); // 0-based row index
+    const ref = XLSX.utils.encode_cell({ r: headerSheetRow - 1, c: colIdx });
     if (ws[ref]) {
       ws[ref].s = {
         fill: { patternType: 'solid', fgColor: { rgb: '1B3A6B' } },
@@ -91,16 +88,19 @@ function exportExcel(apps: JobApplication[]) {
 const JobApplicationsPage = () => {
   const { data: applications = [], isLoading, error } = useJobApplications();
 
-  const [formOpen, setFormOpen] = useState(true);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [savingCount, setSavingCount] = useState(0);
   const [filters, setFilters] = useState<FilterState>({ search: '', jobCategory: '', startDate: '', endDate: '' });
   const [exportAnchor, setExportAnchor] = useState<null | HTMLElement>(null);
   const [snack, setSnack] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' });
 
+  const isSaving = savingCount > 0;
+
+  const onSavingChange = useCallback((saving: boolean) => {
+    setSavingCount((c) => saving ? c + 1 : Math.max(0, c - 1));
+  }, []);
+
   const showSnack = (message: string, severity: 'success' | 'error' = 'success') =>
     setSnack({ open: true, message, severity });
-
-  const hasActiveFilters = !!(filters.search || filters.jobCategory || filters.startDate || filters.endDate);
 
   const filtered = useMemo(() => {
     let result = applications;
@@ -126,15 +126,46 @@ const JobApplicationsPage = () => {
 
   return (
     <PageWrapper>
+      {/* Saving status bar — sticky, full content-column width */}
+      <Box sx={{
+        position: 'sticky', top: 0, zIndex: 100,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5,
+        py: 1.25,
+        bgcolor: isSaving ? '#7c3aed' : '#059669',
+        transition: 'background-color 0.4s',
+      }}>
+        {isSaving ? (
+          <>
+            <CircularProgress size={16} sx={{ color: '#fff' }} />
+            <Typography sx={{ color: '#fff', fontWeight: 600, fontSize: '0.92rem', letterSpacing: 0.2 }}>Saving changes…</Typography>
+          </>
+        ) : (
+          <>
+            <CheckCircleIcon sx={{ fontSize: 18, color: '#fff' }} />
+            <Typography sx={{ color: '#fff', fontWeight: 600, fontSize: '0.92rem', letterSpacing: 0.2 }}>All changes saved</Typography>
+          </>
+        )}
+      </Box>
+
       <Container maxWidth="lg" sx={{ py: 4 }}>
 
         {/* ── Header ─────────────────────────────────────────────────── */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-          <WorkIcon sx={{ fontSize: 30, color: 'primary.main' }} />
-          <Box>
-            <Typography variant="h5" sx={{ fontWeight: 700 }}>Job Applications</Typography>
-            <Typography variant="body2" color="text.secondary">Track every application in one place</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <WorkIcon sx={{ fontSize: 30, color: 'primary.main' }} />
+            <Box>
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>Job Applications</Typography>
+              <Typography variant="body2" color="text.secondary">Track every application in one place</Typography>
+            </Box>
           </Box>
+          <Button
+            variant="outlined"
+            startIcon={<FileDownloadIcon />}
+            onClick={(e) => setExportAnchor(e.currentTarget)}
+            disabled={applications.length === 0}
+          >
+            Export
+          </Button>
         </Box>
 
         {error && <Alert severity="error" sx={{ mb: 3 }}>Failed to load applications.</Alert>}
@@ -145,54 +176,30 @@ const JobApplicationsPage = () => {
           </Box>
         ) : (
           <>
-            {/* ── Analytics first ────────────────────────────────────── */}
+            {/* ── Analytics ──────────────────────────────────────────── */}
             <ApplicationCharts applications={applications} />
 
-            {/* ── Toolbar: Add | Filters + Export ────────────────────── */}
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, flexWrap: 'wrap', gap: 1.5 }}>
-              <Button
-                variant="contained"
-                startIcon={<AddIcon />}
-                onClick={() => setFormOpen((v) => !v)}
-              >
-                Add Job Application
-              </Button>
-
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                <Button
-                  variant={hasActiveFilters ? 'contained' : 'outlined'}
-                  startIcon={<FilterListIcon />}
-                  onClick={() => setFiltersOpen((v) => !v)}
-                >
-                  Filters{hasActiveFilters ? ' (active)' : ''}
-                </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<FileDownloadIcon />}
-                  onClick={(e) => setExportAnchor(e.currentTarget)}
-                  disabled={applications.length === 0}
-                >
-                  Export
-                </Button>
-              </Box>
-            </Box>
-
-            {/* ── Collapsible form ────────────────────────────────────── */}
-            <AddApplicationForm
-              open={formOpen}
-              onClose={() => setFormOpen(false)}
-              onAdded={() => showSnack('Application added!')}
-            />
-
-            {/* ── Collapsible filters ─────────────────────────────────── */}
-            <ApplicationFilters
-              open={filtersOpen}
-              onToggle={() => setFiltersOpen((v) => !v)}
-              filters={filters}
-              onChange={setFilters}
-              totalCount={applications.length}
-              filteredCount={filtered.length}
-            />
+            {/* ── Two-column: Add form | Filters ─────────────────────── */}
+            <Grid container spacing={2} sx={{ mb: 3 }}>
+              <Grid size={{ xs: 12, md: 5 }}>
+                <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, height: '100%' }}>
+                  <AddApplicationForm
+                    onSavingChange={onSavingChange}
+                    onAdded={() => showSnack('Application added!')}
+                  />
+                </Paper>
+              </Grid>
+              <Grid size={{ xs: 12, md: 7 }}>
+                <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, height: '100%' }}>
+                  <ApplicationFilters
+                    filters={filters}
+                    onChange={setFilters}
+                    totalCount={applications.length}
+                    filteredCount={filtered.length}
+                  />
+                </Paper>
+              </Grid>
+            </Grid>
 
             {/* ── Application list ────────────────────────────────────── */}
             <ApplicationsByDate
