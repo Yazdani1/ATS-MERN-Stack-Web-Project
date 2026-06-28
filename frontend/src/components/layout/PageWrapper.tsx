@@ -10,9 +10,9 @@ const PageWrapper: FC<PageWrapperProps> = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box sx={{ display: 'flex', height: '100vh', bgcolor: 'background.default' }}>
       <Sidebar open={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
-      <Box component="main" sx={{ flexGrow: 1, overflow: 'auto', minHeight: '100vh' }}>
+      <Box component="main" sx={{ flexGrow: 1, overflow: 'auto', height: '100vh' }}>
         {children}
       </Box>
     </Box>

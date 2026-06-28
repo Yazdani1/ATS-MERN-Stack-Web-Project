@@ -5,22 +5,34 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import { v4 as uuidv4 } from 'uuid';
 import { TechnicalSkillCategory } from '@/types/resume';
+import { useAutoSave } from '@/hooks/useAutoSave';
 
 interface TechnicalSkillsEditorProps {
   data: TechnicalSkillCategory[];
   onSave: (data: TechnicalSkillCategory[]) => Promise<void>;
+  saveToken: number;
+  onSavingChange: (saving: boolean) => void;
 }
 
 const emptyCategory = (): TechnicalSkillCategory => ({ id: uuidv4(), category: '', skills: '' });
 
-const TechnicalSkillsEditor: FC<TechnicalSkillsEditorProps> = ({ data, onSave }) => {
+const TechnicalSkillsEditor: FC<TechnicalSkillsEditorProps> = ({ data, onSave, saveToken, onSavingChange }) => {
   const [categories, setCategories] = useState<TechnicalSkillCategory[]>(data.length ? data : [emptyCategory()]);
   const [saving, setSaving] = useState(false);
+
+  useAutoSave(categories, onSave, saveToken, onSavingChange);
 
   const update = (id: string, field: 'category' | 'skills', val: string) =>
     setCategories((prev) => prev.map((c) => c.id === id ? { ...c, [field]: val } : c));
 
-  const handleSave = async () => { setSaving(true); try { await onSave(categories); } finally { setSaving(false); } };
+  const handleSave = async () => {
+    setSaving(true);
+    onSavingChange(true);
+    try { await onSave(categories); } finally {
+      setSaving(false);
+      onSavingChange(false);
+    }
+  };
 
   return (
     <Card sx={{ mb: 2 }}>

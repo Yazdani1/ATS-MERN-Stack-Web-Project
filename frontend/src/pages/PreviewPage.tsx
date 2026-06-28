@@ -18,7 +18,7 @@ const PreviewPage = () => {
   const { data: resume, isLoading } = useResume(id!);
 
   const [pdfUrl, setPdfUrl] = useState<string>('');
-  const [pdfLoading, setPdfLoading] = useState(true);
+  const [pdfLoading, setPdfLoading] = useState(!!id);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [fileName, setFileName] = useState('');
   const [downloading, setDownloading] = useState(false);
@@ -27,7 +27,6 @@ const PreviewPage = () => {
   useEffect(() => {
     if (!id) return;
     let objectUrl = '';
-    setPdfLoading(true);
     client.get(`/resume/${id}/preview`, { responseType: 'blob' })
       .then((res) => {
         objectUrl = URL.createObjectURL(res.data);

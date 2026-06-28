@@ -9,24 +9,36 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import { v4 as uuidv4 } from 'uuid';
 import { EducationEntry } from '@/types/resume';
+import { useAutoSave } from '@/hooks/useAutoSave';
 
 interface EducationEditorProps {
   data: EducationEntry[];
   onSave: (data: EducationEntry[]) => Promise<void>;
+  saveToken: number;
+  onSavingChange: (saving: boolean) => void;
 }
 
 const emptyEntry = (): EducationEntry => ({
   id: uuidv4(), degree: '', institution: '', location: '', startDate: '', endDate: '',
 });
 
-const EducationEditor: FC<EducationEditorProps> = ({ data, onSave }) => {
+const EducationEditor: FC<EducationEditorProps> = ({ data, onSave, saveToken, onSavingChange }) => {
   const [entries, setEntries] = useState<EducationEntry[]>(data.length ? data : [emptyEntry()]);
   const [saving, setSaving] = useState(false);
+
+  useAutoSave(entries, onSave, saveToken, onSavingChange);
 
   const update = (id: string, field: keyof EducationEntry, val: string) =>
     setEntries((prev) => prev.map((e) => e.id === id ? { ...e, [field]: val } : e));
 
-  const handleSave = async () => { setSaving(true); try { await onSave(entries); } finally { setSaving(false); } };
+  const handleSave = async () => {
+    setSaving(true);
+    onSavingChange(true);
+    try { await onSave(entries); } finally {
+      setSaving(false);
+      onSavingChange(false);
+    }
+  };
 
   return (
     <Card sx={{ mb: 2 }}>

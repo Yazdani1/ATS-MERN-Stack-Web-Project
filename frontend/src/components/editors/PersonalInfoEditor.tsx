@@ -9,18 +9,23 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import PersonIcon from '@mui/icons-material/Person';
 import { PersonalInfo } from '@/types/resume';
 import { uploadResumePhoto } from '@/api/resumeApi';
+import { useAutoSave } from '@/hooks/useAutoSave';
 
 interface PersonalInfoEditorProps {
   resumeId: string;
   data: PersonalInfo;
   onSave: (data: PersonalInfo) => Promise<void>;
+  saveToken: number;
+  onSavingChange: (saving: boolean) => void;
 }
 
-const PersonalInfoEditor: FC<PersonalInfoEditorProps> = ({ resumeId, data, onSave }) => {
+const PersonalInfoEditor: FC<PersonalInfoEditorProps> = ({ resumeId, data, onSave, saveToken, onSavingChange }) => {
   const [form, setForm] = useState<PersonalInfo>(data);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useAutoSave(form, onSave, saveToken, onSavingChange);
 
   const field = (key: keyof PersonalInfo, label: string, half = false) => (
     <Grid size={{ xs: 12, sm: half ? 6 : 12 }}>
@@ -49,12 +54,20 @@ const PersonalInfoEditor: FC<PersonalInfoEditorProps> = ({ resumeId, data, onSav
     const updated = { ...form, photoUrl: '' };
     setForm(updated);
     setSaving(true);
-    try { await onSave(updated); } finally { setSaving(false); }
+    onSavingChange(true);
+    try { await onSave(updated); } finally {
+      setSaving(false);
+      onSavingChange(false);
+    }
   };
 
   const handleSave = async () => {
     setSaving(true);
-    try { await onSave(form); } finally { setSaving(false); }
+    onSavingChange(true);
+    try { await onSave(form); } finally {
+      setSaving(false);
+      onSavingChange(false);
+    }
   };
 
   return (

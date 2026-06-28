@@ -10,10 +10,13 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import { v4 as uuidv4 } from 'uuid';
 import { WorkExperienceEntry } from '@/types/resume';
+import { useAutoSave } from '@/hooks/useAutoSave';
 
 interface WorkExperienceEditorProps {
   data: WorkExperienceEntry[];
   onSave: (data: WorkExperienceEntry[]) => Promise<void>;
+  saveToken: number;
+  onSavingChange: (saving: boolean) => void;
 }
 
 const EMPLOYMENT_TYPES = ['Full-Time', 'Part-Time', 'Working Student', 'Contract', 'Freelance', 'Internship'];
@@ -23,9 +26,11 @@ const emptyEntry = (): WorkExperienceEntry => ({
   startDate: '', endDate: '', employmentType: '', companyWebsite: '', companyWebsiteLabel: '', bullets: [''],
 });
 
-const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave }) => {
+const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave, saveToken, onSavingChange }) => {
   const [entries, setEntries] = useState<WorkExperienceEntry[]>(data.length ? data : [emptyEntry()]);
   const [saving, setSaving] = useState(false);
+
+  useAutoSave(entries, onSave, saveToken, onSavingChange);
 
   const update = (id: string, field: keyof WorkExperienceEntry, value: string | string[]) =>
     setEntries((prev) => prev.map((e) => e.id === id ? { ...e, [field]: value } : e));
@@ -45,7 +50,14 @@ const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave }) =
       return { ...e, bullets: e.bullets.filter((_, i) => i !== idx) };
     }));
 
-  const handleSave = async () => { setSaving(true); try { await onSave(entries); } finally { setSaving(false); } };
+  const handleSave = async () => {
+    setSaving(true);
+    onSavingChange(true);
+    try { await onSave(entries); } finally {
+      setSaving(false);
+      onSavingChange(false);
+    }
+  };
 
   return (
     <Card sx={{ mb: 2 }}>

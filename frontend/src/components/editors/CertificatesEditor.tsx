@@ -14,15 +14,20 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import { v4 as uuidv4 } from 'uuid';
 import { WorkCertificate } from '@/types/resume';
+import { useAutoSave } from '@/hooks/useAutoSave';
 
 interface CertificatesEditorProps {
 	data: WorkCertificate[];
 	onSave: (data: WorkCertificate[]) => Promise<void>;
+	saveToken: number;
+	onSavingChange: (saving: boolean) => void;
 }
 
-const CertificatesEditor: FC<CertificatesEditorProps> = ({ data, onSave }) => {
+const CertificatesEditor: FC<CertificatesEditorProps> = ({ data, onSave, saveToken, onSavingChange }) => {
 	const [certs, setCerts] = useState<WorkCertificate[]>(data);
 	const [saving, setSaving] = useState(false);
+
+	useAutoSave(certs, onSave, saveToken, onSavingChange);
 
 	const update = (id: string, field: keyof WorkCertificate, val: string) =>
 		setCerts((prev) =>
@@ -31,10 +36,12 @@ const CertificatesEditor: FC<CertificatesEditorProps> = ({ data, onSave }) => {
 
 	const handleSave = async () => {
 		setSaving(true);
+		onSavingChange(true);
 		try {
 			await onSave(certs);
 		} finally {
 			setSaving(false);
+			onSavingChange(false);
 		}
 	};
 

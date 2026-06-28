@@ -1,16 +1,21 @@
 import { FC, useState, KeyboardEvent } from 'react';
 import { Card, CardContent, Typography, Button, Box, TextField, Chip } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
+import { useAutoSave } from '@/hooks/useAutoSave';
 
 interface LanguagesEditorProps {
   data: string[];
   onSave: (data: string[]) => Promise<void>;
+  saveToken: number;
+  onSavingChange: (saving: boolean) => void;
 }
 
-const LanguagesEditor: FC<LanguagesEditorProps> = ({ data, onSave }) => {
+const LanguagesEditor: FC<LanguagesEditorProps> = ({ data, onSave, saveToken, onSavingChange }) => {
   const [languages, setLanguages] = useState<string[]>(data);
   const [input, setInput] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useAutoSave(languages, onSave, saveToken, onSavingChange);
 
   const addLanguage = () => {
     const trimmed = input.trim();
@@ -22,7 +27,14 @@ const LanguagesEditor: FC<LanguagesEditorProps> = ({ data, onSave }) => {
     if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addLanguage(); }
   };
 
-  const handleSave = async () => { setSaving(true); try { await onSave(languages); } finally { setSaving(false); } };
+  const handleSave = async () => {
+    setSaving(true);
+    onSavingChange(true);
+    try { await onSave(languages); } finally {
+      setSaving(false);
+      onSavingChange(false);
+    }
+  };
 
   return (
     <Card sx={{ mb: 2 }}>

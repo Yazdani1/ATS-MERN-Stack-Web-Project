@@ -9,19 +9,24 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import { v4 as uuidv4 } from 'uuid';
 import { PersonalProject, SourceCodeLink } from '@/types/resume';
+import { useAutoSave } from '@/hooks/useAutoSave';
 
 interface PersonalProjectsEditorProps {
   data: PersonalProject[];
   onSave: (data: PersonalProject[]) => Promise<void>;
+  saveToken: number;
+  onSavingChange: (saving: boolean) => void;
 }
 
 const emptyProject = (): PersonalProject => ({
   id: uuidv4(), title: '', bullets: [''], liveDemo: '', sourceCodeLinks: [{ label: 'Source Code', url: '' }],
 });
 
-const PersonalProjectsEditor: FC<PersonalProjectsEditorProps> = ({ data, onSave }) => {
+const PersonalProjectsEditor: FC<PersonalProjectsEditorProps> = ({ data, onSave, saveToken, onSavingChange }) => {
   const [projects, setProjects] = useState<PersonalProject[]>(data.length ? data : [emptyProject()]);
   const [saving, setSaving] = useState(false);
+
+  useAutoSave(projects, onSave, saveToken, onSavingChange);
 
   const updateField = (id: string, field: keyof PersonalProject, val: unknown) =>
     setProjects((prev) => prev.map((p) => p.id === id ? { ...p, [field]: val } : p));
@@ -39,7 +44,14 @@ const PersonalProjectsEditor: FC<PersonalProjectsEditorProps> = ({ data, onSave 
       return { ...p, sourceCodeLinks };
     }));
 
-  const handleSave = async () => { setSaving(true); try { await onSave(projects); } finally { setSaving(false); } };
+  const handleSave = async () => {
+    setSaving(true);
+    onSavingChange(true);
+    try { await onSave(projects); } finally {
+      setSaving(false);
+      onSavingChange(false);
+    }
+  };
 
   return (
     <Card sx={{ mb: 2 }}>
