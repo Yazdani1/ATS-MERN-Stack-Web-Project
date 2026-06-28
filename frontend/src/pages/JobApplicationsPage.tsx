@@ -91,7 +91,7 @@ function exportExcel(apps: JobApplication[]) {
 const JobApplicationsPage = () => {
   const { data: applications = [], isLoading, error } = useJobApplications();
 
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<FilterState>({ search: '', jobCategory: '', startDate: '', endDate: '' });
   const [exportAnchor, setExportAnchor] = useState<null | HTMLElement>(null);

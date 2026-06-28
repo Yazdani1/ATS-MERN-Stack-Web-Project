@@ -32,7 +32,6 @@ const AddApplicationForm: FC<AddApplicationFormProps> = ({ open, onClose, onAdde
       setJobCategory('');
       setJobLink('');
       setStatus('applied');
-      onClose();
       onAdded();
     } catch {
       setError('Failed to add application. Please try again.');
