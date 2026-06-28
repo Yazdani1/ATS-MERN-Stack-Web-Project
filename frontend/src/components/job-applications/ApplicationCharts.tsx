@@ -74,7 +74,7 @@ const ApplicationCharts: FC<ApplicationChartsProps> = ({ applications }) => {
             <XAxis dataKey="date" tick={{ fontSize: 12 }} />
             <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
             <Tooltip formatter={(v) => [v, 'Applications']} />
-            <Bar dataKey="count" name="Applications" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="count" name="Applications" fill="#a855f7" radius={[4, 4, 0, 0]} maxBarSize={56} />
           </BarChart>
         </ResponsiveContainer>
       )}
