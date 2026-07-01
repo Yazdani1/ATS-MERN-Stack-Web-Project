@@ -25,12 +25,6 @@ export interface WorkExperienceEntry {
   bullets: string[];
 }
 
-export interface TechnicalSkillCategory {
-  id: string;
-  category: string;
-  skills: string;
-}
-
 export interface SourceCodeLink {
   label: string;
   url: string;
@@ -63,7 +57,7 @@ export interface ResumeSections {
   personalInfo: PersonalInfo;
   profile: { content: string };
   workExperience: WorkExperienceEntry[];
-  technicalSkills: TechnicalSkillCategory[];
+  technicalSkills: string;
   personalProjects: PersonalProject[];
   workCertificates: WorkCertificate[];
   languages: string[];

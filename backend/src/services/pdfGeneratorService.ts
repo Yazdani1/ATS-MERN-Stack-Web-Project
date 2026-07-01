@@ -54,6 +54,51 @@ function profileToHtml(html: string): string {
   return plain ? `<ul><li>${escapeHtml(plain)}</li></ul>` : '';
 }
 
+function skillsToHtml(technicalSkills: string): string {
+  if (!technicalSkills.trim()) return '';
+
+  if (technicalSkills.includes('<')) {
+    const rows: string[] = [];
+    const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = pRegex.exec(technicalSkills)) !== null) {
+      const inner = m[1].replace(/<br\s*\/?>/gi, '').trim();
+      if (!inner) continue;
+      // If user already applied bold/italic manually, render as-is
+      if (inner.includes('<strong>') || inner.includes('<em>')) {
+        rows.push(`<div class="skill-row">${inner}</div>`);
+        continue;
+      }
+      // Auto-bold the category (text before first colon)
+      const text = inner.replace(/<[^>]+>/g, '').trim();
+      if (!text) continue;
+      const colonIdx = text.indexOf(':');
+      if (colonIdx > 0) {
+        const category = text.substring(0, colonIdx).trim();
+        const skills = text.substring(colonIdx + 1).trim();
+        rows.push(`<div class="skill-row"><strong>${escapeHtml(category)}:</strong> ${escapeHtml(skills)}</div>`);
+      } else {
+        rows.push(`<div class="skill-row">${escapeHtml(text)}</div>`);
+      }
+    }
+    return rows.join('');
+  }
+
+  return technicalSkills
+    .split('\n')
+    .filter((line) => line.trim())
+    .map((line) => {
+      const colonIdx = line.indexOf(':');
+      if (colonIdx > 0) {
+        const category = line.substring(0, colonIdx).trim();
+        const skills = line.substring(colonIdx + 1).trim();
+        return `<div class="skill-row"><strong>${escapeHtml(category)}:</strong> ${escapeHtml(skills)}</div>`;
+      }
+      return `<div class="skill-row">${escapeHtml(line.trim())}</div>`;
+    })
+    .join('');
+}
+
 export function generateAtsHtml(sections: ResumeSections): string {
   const {
     personalInfo, profile, workExperience, technicalSkills,
@@ -98,10 +143,9 @@ export function generateAtsHtml(sections: ResumeSections): string {
       </div>`;
   }).join('');
 
-  // Technical skills
-  const skillsHtml = technicalSkills.map((s) =>
-    `<div class="skill-row"><strong>${escapeHtml(s.category)}:</strong> ${escapeHtml(s.skills)}</div>`
-  ).join('');
+  // Technical skills — TipTap HTML rendered directly (bold categories via <strong>);
+  // falls back to line-parsing for legacy plain-text format
+  const skillsHtml = skillsToHtml(technicalSkills);
 
   // Projects: Live Demo + Source Code as bullet points inside the same list
   const projectsHtml = personalProjects.map((p) => {

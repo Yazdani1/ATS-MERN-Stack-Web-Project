@@ -218,7 +218,7 @@ const SOFT_SKILL_PATTERNS = [
 
 // ─── Extract section text ──────────────────────────────────────────────────────
 function skillsText(s: ResumeSections): string {
-  return s.technicalSkills.map((sk) => `${sk.category} ${sk.skills}`).join(' ');
+  return s.technicalSkills.replace(/<[^>]+>/g, ' ');
 }
 function expText(s: ResumeSections): string {
   return s.workExperience.map((w) =>

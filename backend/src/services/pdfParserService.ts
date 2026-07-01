@@ -4,7 +4,6 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   ResumeSections,
   WorkExperienceEntry,
-  TechnicalSkillCategory,
   PersonalProject,
   EducationEntry,
 } from '../types/resume.types';
@@ -118,30 +117,15 @@ function extractWorkExperience(lines: string[]): WorkExperienceEntry[] {
   return entries;
 }
 
-function extractTechnicalSkills(lines: string[]): TechnicalSkillCategory[] {
+function extractTechnicalSkills(lines: string[]): string {
   const startIdx = lines.findIndex((l) => /^TECHNICAL SKILLS$/i.test(l));
   const endIdx = lines.findIndex(
     (l, i) => i > startIdx && /^(PERSONAL PROJECTS|WORK EXPERIENCE CERTIFICATES|EDUCATION|WORK AUTHORISATION)/i.test(l)
   );
-  if (startIdx === -1) return [];
+  if (startIdx === -1) return '';
 
   const section = lines.slice(startIdx + 1, endIdx === -1 ? startIdx + 20 : endIdx);
-  const categories: TechnicalSkillCategory[] = [];
-
-  const categoryRe = /^(Frontend|Backend|Databases|Auth & Security|Caching & Performance|Testing|Cloud & DevOps|Collaboration|AI Tools):\s*/i;
-
-  for (const line of section) {
-    const match = line.match(categoryRe);
-    if (match) {
-      categories.push({
-        id: uuidv4(),
-        category: match[1],
-        skills: line.replace(categoryRe, '').trim(),
-      });
-    }
-  }
-
-  return categories;
+  return section.filter((l) => l.includes(':')).join('\n');
 }
 
 function extractProjects(lines: string[]): PersonalProject[] {

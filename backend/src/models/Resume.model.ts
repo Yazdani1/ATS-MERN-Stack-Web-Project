@@ -36,12 +36,6 @@ const WorkExperienceSchema = new Schema({
   bullets: [{ type: String }],
 }, { _id: false });
 
-const TechnicalSkillSchema = new Schema({
-  id: { type: String, required: true },
-  category: { type: String, default: '' },
-  skills: { type: String, default: '' },
-}, { _id: false });
-
 const SourceCodeLinkSchema = new Schema({
   label: { type: String, default: '' },
   url: { type: String, default: '' },
@@ -76,7 +70,7 @@ const ResumeSectionsSchema = new Schema({
     content: { type: String, default: '' },
   },
   workExperience: { type: [WorkExperienceSchema], default: [] },
-  technicalSkills: { type: [TechnicalSkillSchema], default: [] },
+  technicalSkills: { type: String, default: '' },
   personalProjects: { type: [PersonalProjectSchema], default: [] },
   workCertificates: { type: [WorkCertificateSchema], default: [] },
   languages: { type: [String], default: [] },
