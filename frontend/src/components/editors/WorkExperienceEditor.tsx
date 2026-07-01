@@ -29,6 +29,9 @@ const emptyEntry = (): WorkExperienceEntry => ({
 const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave, saveToken, onSavingChange }) => {
   const [entries, setEntries] = useState<WorkExperienceEntry[]>(data.length ? data : [emptyEntry()]);
   const [saving, setSaving] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | false>(
+    data.length ? data[0].id : false
+  );
 
   useAutoSave(entries, onSave, saveToken, onSavingChange);
 
@@ -68,7 +71,19 @@ const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave, sav
         <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>Work Experience</Typography>
 
         {entries.map((entry, idx) => (
-          <Accordion key={entry.id} defaultExpanded={idx === 0} sx={{ mb: 1, '&:before': { display: 'none' }, border: '1px solid #e5e7eb', boxShadow: 'none', borderRadius: '8px !important' }}>
+          <Accordion
+            key={entry.id}
+            expanded={expandedId === entry.id}
+            onChange={(_, open) => setExpandedId(open ? entry.id : false)}
+            sx={{
+              mb: 1,
+              '&:before': { display: 'none' },
+              border: expandedId === entry.id ? '2px solid #7c3aed' : '1px solid #e5e7eb',
+              boxShadow: expandedId === entry.id ? '0 0 0 3px rgba(124,58,237,0.08)' : 'none',
+              borderRadius: '8px !important',
+              transition: 'border-color 0.2s, box-shadow 0.2s',
+            }}
+          >
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Typography sx={{ fontWeight: 600 }}>{entry.jobTitle || `Experience ${idx + 1}`}</Typography>
               {entry.company && <Typography color="text.secondary" sx={{ ml: 1 }}>— {entry.company}</Typography>}
@@ -107,7 +122,7 @@ const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave, sav
           </Accordion>
         ))}
 
-        <Button startIcon={<AddIcon />} onClick={() => setEntries((p) => [...p, emptyEntry()])} sx={{ mt: 1 }}>Add Experience</Button>
+        <Button startIcon={<AddIcon />} onClick={() => { const e = emptyEntry(); setEntries((p) => [...p, e]); setExpandedId(e.id); }} sx={{ mt: 1 }}>Add Experience</Button>
         <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
           <Button variant="contained" startIcon={<SaveIcon />} onClick={handleSave} disabled={saving}>
             {saving ? 'Saving…' : 'Save Work Experience'}
