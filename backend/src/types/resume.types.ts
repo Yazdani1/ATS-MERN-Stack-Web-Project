@@ -6,6 +6,8 @@ export interface PersonalInfo {
   phone: string;
   github: string;
   linkedin: string;
+  portfolioUrl?: string;
+  portfolioLabel?: string;
   workAuthorization: string;
   photoUrl?: string;
 }

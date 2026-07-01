@@ -86,6 +86,8 @@ const PersonalInfoEditor: FC<PersonalInfoEditorProps> = ({ resumeId, data, onSav
               {field('phone', 'Phone', true)}
               {field('github', 'GitHub URL')}
               {field('linkedin', 'LinkedIn URL')}
+              {field('portfolioUrl', 'Portfolio URL', true)}
+              {field('portfolioLabel', 'Portfolio Link Label', true)}
               {field('workAuthorization', 'Work Authorization')}
             </Grid>
           </Grid>

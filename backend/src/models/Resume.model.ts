@@ -17,6 +17,8 @@ const PersonalInfoSchema = new Schema({
   phone: { type: String, default: '' },
   github: { type: String, default: '' },
   linkedin: { type: String, default: '' },
+  portfolioUrl: { type: String, default: '' },
+  portfolioLabel: { type: String, default: '' },
   workAuthorization: { type: String, default: '' },
   photoUrl: { type: String, default: '' },
 }, { _id: false });

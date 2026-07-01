@@ -157,6 +157,7 @@ export function generateAtsHtml(sections: ResumeSections): string {
     personalInfo.phone ? escapeHtml(personalInfo.phone) : '',
     personalInfo.github?.match(/github/i) ? linkTag(personalInfo.github, 'GitHub', true) : '',
     personalInfo.linkedin?.match(/linkedin/i) ? linkTag(personalInfo.linkedin, 'LinkedIn', true) : '',
+    personalInfo.portfolioUrl ? linkTag(personalInfo.portfolioUrl, personalInfo.portfolioLabel?.trim() || 'Portfolio', true) : '',
   ].filter(Boolean).join(' | ');
 
   const socialRow = '';
