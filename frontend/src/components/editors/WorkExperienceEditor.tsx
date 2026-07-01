@@ -38,7 +38,10 @@ const WorkExperienceEditor: FC<WorkExperienceEditorProps> = ({ data, onSave, sav
   const updateBullet = (id: string, idx: number, val: string) =>
     setEntries((prev) => prev.map((e) => {
       if (e.id !== id) return e;
-      const bullets = [...e.bullets]; bullets[idx] = val; return { ...e, bullets };
+      const bullets = [...e.bullets];
+      bullets[idx] = val;
+      if (val.trim() !== '' && idx === bullets.length - 1) bullets.push('');
+      return { ...e, bullets };
     }));
 
   const addBullet = (id: string) =>
