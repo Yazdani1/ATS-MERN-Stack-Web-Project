@@ -1,12 +1,13 @@
 import { FC, useState, useRef } from 'react';
 import {
   Box, Card, CardContent, TextField, Typography, Button, Grid,
-  Avatar, CircularProgress, IconButton, Tooltip,
+  Avatar, CircularProgress, IconButton, Tooltip, InputAdornment,
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PersonIcon from '@mui/icons-material/Person';
+import ClearIcon from '@mui/icons-material/Clear';
 import { PersonalInfo } from '@/types/resume';
 import { uploadResumePhoto } from '@/api/resumeApi';
 import { useAutoSave } from '@/hooks/useAutoSave';
@@ -80,7 +81,26 @@ const PersonalInfoEditor: FC<PersonalInfoEditorProps> = ({ resumeId, data, onSav
           <Grid size={{ xs: 12, sm: 8 }}>
             <Grid container spacing={2}>
               {field('fullName', 'Full Name')}
-              {field('jobTitle', 'Job Title')}
+              <Grid size={{ xs: 12 }}>
+                <TextField
+                  fullWidth size="small" label="Job Title"
+                  value={form.jobTitle ?? ''}
+                  onChange={(e) => setForm((f) => ({ ...f, jobTitle: e.target.value }))}
+                  slotProps={{
+                    input: {
+                      endAdornment: form.jobTitle ? (
+                        <InputAdornment position="end">
+                          <Tooltip title="Clear job title">
+                            <IconButton size="small" edge="end" onClick={() => setForm((f) => ({ ...f, jobTitle: '' }))}>
+                              <ClearIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </InputAdornment>
+                      ) : null,
+                    },
+                  }}
+                />
+              </Grid>
               {field('address', 'Address')}
               {field('email', 'Email', true)}
               {field('phone', 'Phone', true)}
