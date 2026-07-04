@@ -2,15 +2,18 @@ import { useState, useCallback } from 'react';
 import {
   Box, Container, Typography, Paper, Card, CardContent, Chip,
   CircularProgress, Skeleton, Alert, Menu, MenuItem, IconButton,
-  ListItemIcon, ListItemText,
+  ListItemIcon, ListItemText, TextField, Tooltip,
 } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DriveFileRenameOutlineIcon from '@mui/icons-material/DriveFileRenameOutline';
+import CheckIcon from '@mui/icons-material/Check';
+import CloseIcon from '@mui/icons-material/Close';
 import { useNavigate } from 'react-router-dom';
-import { useResumes, useDeleteResume } from '@/hooks/useResume';
+import { useResumes, useDeleteResume, useRenameResume } from '@/hooks/useResume';
 import { uploadResume } from '@/api/resumeApi';
 import { ResumeListItem } from '@/types/resume';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
@@ -30,7 +33,27 @@ const HomePage = () => {
   const [menuResumeId, setMenuResumeId] = useState<string | null>(null);
   const [snack, setSnack] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' });
 
+  const renameMutation = useRenameResume();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState('');
+
   const hasCV = (resumes?.length ?? 0) > 0;
+
+  const startRename = (r: ResumeListItem) => {
+    setEditingId(r._id);
+    setEditingName(r.originalFileName.replace(/\.pdf$/i, ''));
+  };
+
+  const commitRename = async (id: string) => {
+    const trimmed = editingName.trim();
+    if (!trimmed) return;
+    try {
+      await renameMutation.mutateAsync({ id, name: trimmed });
+      setEditingId(null);
+    } catch {
+      setSnack({ open: true, message: 'Rename failed. Please try again.', severity: 'error' });
+    }
+  };
 
   const handleFile = useCallback(async (file: File) => {
     if (file.type !== 'application/pdf') { setUploadError('Only PDF files are allowed.'); return; }
@@ -98,20 +121,54 @@ const HomePage = () => {
               <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <InsertDriveFileIcon sx={{ color: 'primary.main', fontSize: 44, flexShrink: 0 }} />
                 <Box sx={{ flex: 1, overflow: 'hidden' }}>
-                  <Typography
-                    variant="h6"
-                    component="a"
-                    href={`/resume/${r._id}`}
-                    onClick={(e: React.MouseEvent) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate(`/resume/${r._id}`); }}
-                    noWrap
-                    title={r.originalFileName}
-                    sx={{
-                      fontWeight: 600, display: 'block', textDecoration: 'none', color: 'inherit',
-                      '&:hover': { color: 'primary.main', textDecoration: 'underline' },
-                    }}
-                  >
-                    {r.originalFileName}
-                  </Typography>
+                  {editingId === r._id ? (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <TextField
+                        size="small"
+                        value={editingName}
+                        onChange={(e) => setEditingName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') commitRename(r._id);
+                          if (e.key === 'Escape') setEditingId(null);
+                        }}
+                        autoFocus
+                        sx={{ flex: 1 }}
+                        slotProps={{ input: { endAdornment: <Typography variant="caption" color="text.secondary">.pdf</Typography> } }}
+                      />
+                      <Tooltip title="Save">
+                        <IconButton size="small" color="primary" onClick={() => commitRename(r._id)} disabled={renameMutation.isPending}>
+                          <CheckIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Cancel">
+                        <IconButton size="small" onClick={() => setEditingId(null)}>
+                          <CloseIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
+                  ) : (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <Typography
+                        variant="h6"
+                        component="a"
+                        href={`/resume/${r._id}`}
+                        onClick={(e: React.MouseEvent) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); navigate(`/resume/${r._id}`); }}
+                        noWrap
+                        title={r.originalFileName}
+                        sx={{
+                          fontWeight: 600, display: 'block', textDecoration: 'none', color: 'inherit',
+                          '&:hover': { color: 'primary.main', textDecoration: 'underline' },
+                        }}
+                      >
+                        {r.originalFileName}
+                      </Typography>
+                      <Tooltip title="Rename CV">
+                        <IconButton size="small" onClick={() => startRename(r)} sx={{ flexShrink: 0 }}>
+                          <DriveFileRenameOutlineIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
+                  )}
                   <Typography variant="body2" color="text.secondary">
                     Last updated{' '}
                     {new Date(r.updatedAt).toLocaleDateString('en-GB', {

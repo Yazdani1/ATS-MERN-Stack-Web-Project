@@ -71,6 +71,19 @@ export const uploadPhoto = asyncHandler(async (req: Request, res: Response, next
   res.json({ success: true, data: { photoUrl } });
 });
 
+export const renameResume = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const { name } = req.body as { name?: string };
+  if (!name?.trim()) return next(new AppError('Name is required', 400));
+  const safeName = name.trim().replace(/\.pdf$/i, '') + '.pdf';
+  const resume = await Resume.findByIdAndUpdate(
+    req.params.id,
+    { originalFileName: safeName },
+    { new: true }
+  );
+  if (!resume) return next(new AppError('Resume not found', 404));
+  res.json({ success: true, data: { originalFileName: resume.originalFileName } });
+});
+
 export const deleteResume = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
   const result = await Resume.findByIdAndDelete(req.params.id);
   if (!result) return next(new AppError('Resume not found', 404));

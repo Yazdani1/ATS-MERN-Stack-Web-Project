@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getResumeById, updateSection, getAllResumes, deleteResume } from '@/api/resumeApi';
+import { getResumeById, updateSection, getAllResumes, deleteResume, renameResume } from '@/api/resumeApi';
 import { ResumeSections, SectionName } from '../types/resume';
 
 export type UpdateSectionVars = {
@@ -29,6 +29,16 @@ export function useDeleteResume() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteResume(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['resumes'] });
+    },
+  });
+}
+
+export function useRenameResume() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => renameResume(id, name),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['resumes'] });
     },

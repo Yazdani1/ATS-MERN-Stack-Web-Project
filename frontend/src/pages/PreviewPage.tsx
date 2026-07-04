@@ -44,10 +44,13 @@ const PreviewPage = () => {
     setDownloading(true);
     try {
       const blob = await downloadResumePdf(id!, fileName || resume?.originalFileName?.replace('.pdf', '') || 'my-resume');
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${fileName || 'resume'}.pdf`;
+      a.download = `${fileName || 'resume'}_${ts}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();

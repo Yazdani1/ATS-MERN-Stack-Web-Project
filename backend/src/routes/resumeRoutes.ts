@@ -5,6 +5,7 @@ import {
   getAllResumes,
   getResumeById,
   updateSection,
+  renameResume,
   deleteResume,
   downloadResumePdf,
   previewResumePdf,
@@ -20,6 +21,7 @@ router.post('/ats-check', checkAtsScore);
 router.get('/', getAllResumes);
 router.get('/:id', getResumeById);
 router.patch('/:id/section/:sectionName', updateSection);
+router.patch('/:id/rename', renameResume);
 router.delete('/:id', deleteResume);
 router.post('/:id/download', downloadResumePdf);
 router.get('/:id/preview', previewResumePdf);

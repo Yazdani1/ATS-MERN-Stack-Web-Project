@@ -34,6 +34,10 @@ export async function deleteResume(id: string): Promise<void> {
   await client.delete(`/resume/${id}`);
 }
 
+export async function renameResume(id: string, name: string): Promise<void> {
+  await client.patch(`/resume/${id}/rename`, { name });
+}
+
 export async function downloadResumePdf(id: string, fileName: string): Promise<Blob> {
   const { data } = await client.post(
     `/resume/${id}/download`,
