@@ -9,6 +9,7 @@ import { AppError } from '../utils/AppError';
 import { asyncHandler } from '../utils/asyncHandler';
 import puppeteer from 'puppeteer';
 import { PDFDocument } from 'pdf-lib';
+import { execSync } from 'child_process';
 
 const VALID_SECTIONS: SectionName[] = [
   'personalInfo', 'profile', 'workExperience', 'technicalSkills',
@@ -90,10 +91,20 @@ export const deleteResume = asyncHandler(async (req: Request, res: Response, nex
   res.json({ success: true, message: 'Resume deleted' });
 });
 
+function findChromium(): string | undefined {
+  for (const bin of ['chromium', 'chromium-browser', 'google-chrome-stable', 'google-chrome']) {
+    try {
+      const p = execSync(`which ${bin} 2>/dev/null`).toString().trim();
+      if (p) return p;
+    } catch { /* not in PATH, try next */ }
+  }
+  return undefined; // fall back to Puppeteer's bundled Chrome
+}
+
 async function htmlToPdfBuffer(html: string): Promise<Buffer> {
   const browser = await puppeteer.launch({
     headless: true,
-    executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+    executablePath: findChromium(),
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
