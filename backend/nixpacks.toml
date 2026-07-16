@@ -1,0 +1,39 @@
+[phases.setup]
+nixPkgs = [
+  "chromium",
+  "nss",
+  "nspr",
+  "atk",
+  "at-spi2-atk",
+  "cups",
+  "pango",
+  "cairo",
+  "glib",
+  "gtk3",
+  "gdk-pixbuf",
+  "alsa-lib",
+  "libdrm",
+  "mesa",
+  "libxkbcommon",
+  "xorg.libX11",
+  "xorg.libXcomposite",
+  "xorg.libXcursor",
+  "xorg.libXdamage",
+  "xorg.libXext",
+  "xorg.libXi",
+  "xorg.libXrandr",
+  "xorg.libXtst",
+  "xorg.libxshmfence",
+  "expat",
+  "dbus",
+  "fontconfig"
+]
+
+[phases.install]
+cmds = ["npm ci"]
+
+[phases.build]
+cmds = ["npm run build"]
+
+[start]
+cmd = "npm start"

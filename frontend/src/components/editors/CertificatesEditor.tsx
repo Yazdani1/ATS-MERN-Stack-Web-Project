@@ -23,7 +23,12 @@ interface CertificatesEditorProps {
 	onSavingChange: (saving: boolean) => void;
 }
 
-const CertificatesEditor: FC<CertificatesEditorProps> = ({ data, onSave, saveToken, onSavingChange }) => {
+const CertificatesEditor: FC<CertificatesEditorProps> = ({
+	data,
+	onSave,
+	saveToken,
+	onSavingChange,
+}) => {
 	const [certs, setCerts] = useState<WorkCertificate[]>(data);
 	const [saving, setSaving] = useState(false);
 
