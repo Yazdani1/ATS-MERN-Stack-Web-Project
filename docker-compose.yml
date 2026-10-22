@@ -4,17 +4,20 @@ services:
       context: ./backend
     env_file:
       - ./backend/.env
+    environment:
+      PORT: 5100
+      CLIENT_URL: http://localhost:3100
     ports:
-      - "5000:5000"
+      - "5100:5100"
     restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
       args:
-        VITE_API_URL: http://localhost:5000/api
+        VITE_API_URL: http://localhost:5100/api
     ports:
-      - "3000:80"
+      - "3100:80"
     depends_on:
       - backend
     restart: unless-stopped
